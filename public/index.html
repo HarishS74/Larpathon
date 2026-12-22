@@ -6,34 +6,20 @@
   <title>Viva Boss</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,600;0,700;1,500&family=Bebas+Neue&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:wght@600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #314369;
-      --surface: #474B5E;
-      --panel: #212239;
-      --border: #234881;
-      --text: #FFFFFF;
-      --text-secondary: #F2F3F9;
-      --muted: #B7C7CC;
-      --disabled: #B7C7CC;
-      --primary: #5867F2;
-      --player: #246EA9;
-      --boss: #9280BF;
-      --signal: #FCCF25;
-      --warm: #F28C28;
-      --violet: #246EA9;
-      --warn: #F28C28;
-      --damage: #DF2D30;
-      --success: #74B032;
-      --icon-hi: #C1E1E5;
-      --on-bright: #212239;
-      --grad-cta: linear-gradient(90deg, #FCCF25, #F28C28);
-      --grad-bg: linear-gradient(180deg, #314369, #212239);
-      --head: "Bebas Neue", Impact, "Arial Narrow", sans-serif;
-      --body: "Barlow", system-ui, -apple-system, sans-serif;
+      --charcoal: #333238;
+      --peacock: #377B8E;
+      --tan: #D1AD8D;
+      --hazel: #8F4F45;
+      --cream: #F7EFE8;
+      --head: "Bricolage Grotesque", system-ui, -apple-system, sans-serif;
+      --body: "Atkinson Hyperlegible", system-ui, -apple-system, sans-serif;
       --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      --focus: 3px solid #FCCF25;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --focus: 3px solid #F7EFE8;
     }
 
     *, *::before, *::after { box-sizing: border-box; }
@@ -41,12 +27,11 @@
     html, body {
       margin: 0;
       padding: 0;
-      background-color: var(--bg);
-      background-image: var(--grad-bg);
-      color: var(--text);
+      background: var(--charcoal);
+      color: var(--cream);
       font-family: var(--body);
       font-size: 16px;
-      line-height: 1.45;
+      line-height: 1.5;
       min-height: 100vh;
       overflow-x: hidden;
     }
@@ -54,294 +39,216 @@
     [hidden] { display: none !important; }
     :focus-visible { outline: var(--focus); outline-offset: 2px; }
 
-    h1, h2, h3, .display {
+    h1, h2, h3 {
       font-family: var(--head);
-      letter-spacing: 0.04em;
       margin: 0;
-      line-height: 1;
-      font-weight: 400;
-      color: var(--primary);
+      line-height: 1.15;
     }
 
-    .shell {
-      max-width: 820px;
-      min-height: 100vh;
+    .app {
+      max-width: 780px;
       margin: 0 auto;
-      padding: 12px 12px 24px;
+      padding: 16px 16px 40px;
       display: flex;
       flex-direction: column;
+      gap: 16px;
     }
 
-    /* Top utility strip */
-    .sys-bar {
+    /* Header bar */
+    .topbar {
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
       gap: 8px;
-      margin-bottom: 12px;
       padding-bottom: 8px;
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid rgba(247, 239, 232, 0.2);
     }
 
-    .sys-mark {
-      font-family: var(--head);
-      font-size: 1.35rem;
-      letter-spacing: 0.08em;
-      color: var(--primary);
-    }
-
-    /* Flat, clear buttons — amber ONLY as fill with --text, one per screen */
-    button {
+    .brand {
       font-family: var(--head);
       font-size: 1.25rem;
-      letter-spacing: 0.05em;
+      font-weight: 800;
+      color: var(--cream);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .reward-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--tan);
+      color: var(--charcoal);
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .flame-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--hazel);
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+
+    /* Buttons */
+    button {
+      font-family: var(--body);
+      font-size: 1rem;
+      font-weight: 700;
       min-height: 46px;
-      padding: 8px 22px;
-      border: 2px solid var(--signal);
-      border-radius: 6px;
-      background: var(--grad-cta);
-      color: var(--panel);
+      padding: 10px 20px;
+      border: 0;
+      border-radius: var(--radius-sm);
+      background: var(--peacock);
+      color: #FFFFFF;
       cursor: pointer;
-      transition: transform 110ms ease, background-color 110ms ease;
+      transition: transform 100ms ease, opacity 120ms ease;
     }
 
-    button:hover:not(:disabled) {
-      transform: translateY(-1px);
-      background: var(--warm);
-    }
+    button:hover:not(:disabled) { transform: translateY(-1px); opacity: 0.94; }
+    button:active:not(:disabled) { transform: translateY(1px); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
 
-    button:active:not(:disabled) {
-      transform: translateY(1px);
-    }
-
-    button:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-
-    button.ghost {
-      background: var(--violet);
-      color: var(--text);
-      border: 2px solid var(--violet);
-    }
-
-    button.ghost:hover:not(:disabled) {
-      background: var(--surface);
-      border-color: var(--boss);
-      color: var(--text);
+    button.secondary {
+      background: var(--cream);
+      color: var(--charcoal);
     }
 
     button.small {
-      font-size: 1rem;
       min-height: 40px;
-      padding: 4px 14px;
+      padding: 6px 12px;
+      font-size: 0.9rem;
     }
 
-    button.big-start {
-      font-size: 1.8rem;
-      min-height: 58px;
-      padding: 12px 42px;
-      background: var(--grad-cta);
-      color: var(--panel);
-      border: 2px solid var(--warn);
+    /* Cards */
+    .card {
+      background: var(--tan);
+      color: var(--charcoal);
+      border-radius: var(--radius);
+      padding: 24px;
     }
 
-    /* Full-screen transient hit / sabotage flash (flat solid tints, no glow) */
-    .flash-layer {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      opacity: 0;
-      z-index: 40;
+    .card-soft {
+      background: var(--cream);
+      color: var(--charcoal);
+      border-radius: var(--radius);
+      padding: 16px;
     }
 
-    .flash-layer.damage {
-      background: rgba(223, 45, 48, 0.28);
-      animation: hitFlash 260ms ease-out;
-    }
-
-    .flash-layer.sabotage {
-      background: rgba(223, 45, 48, 0.4);
-      animation: sabFlash 380ms ease-out;
-    }
-
-    .flash-layer.mint {
-      background: rgba(116, 176, 50, 0.25);
-      animation: hitFlash 240ms ease-out;
-    }
-
-    @keyframes hitFlash {
-      0% { opacity: 1; }
-      100% { opacity: 0; }
-    }
-
-    @keyframes sabFlash {
-      0% { opacity: 1; }
-      35% { opacity: 0.2; }
-      65% { opacity: 0.85; }
-      100% { opacity: 0; }
-    }
-
-    @keyframes arenaShake {
-      0%, 100% { transform: translate(0, 0); }
-      18% { transform: translate(-7px, 2px); }
-      38% { transform: translate(7px, -2px); }
-      58% { transform: translate(-4px, 1px); }
-      78% { transform: translate(3px, -1px); }
-    }
-
-    .shaking {
-      animation: arenaShake 320ms ease-in-out;
-    }
-
-    /* 1. TITLE SCREEN */
-    #screen-title {
-      flex: 1;
+    /* Title screen */
+    .title-screen {
+      text-align: center;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 20px 8px;
-      gap: 14px;
+      gap: 16px;
+      padding: 32px 24px;
     }
 
-    .logo-wrap {
-      position: relative;
-      display: inline-block;
+    .title-screen h1 {
+      font-size: clamp(2.4rem, 9vw, 3.6rem);
+      color: var(--charcoal);
     }
 
-    .logo-kicker {
-      font-family: var(--head);
-      font-size: 1.15rem;
-      letter-spacing: 0.22em;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-
-    .logo-main {
-      font-size: clamp(4rem, 16vw, 6.6rem);
-      line-height: 0.9;
-      letter-spacing: 0.03em;
-      color: var(--primary);
-    }
-
-    .title-boss {
-      width: 170px;
-      height: 170px;
+    .title-avatars {
       display: flex;
-      align-items: center;
+      align-items: flex-end;
       justify-content: center;
-      animation: bossFloat 2.8s ease-in-out infinite;
-    }
-
-    @keyframes bossFloat {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-7px); }
+      gap: 24px;
+      margin: 8px 0;
     }
 
     .title-sub {
       margin: 0;
-      font-size: 1.12rem;
-      font-weight: 600;
-      color: var(--muted);
+      font-size: 1.08rem;
       max-width: 440px;
+      color: var(--charcoal);
     }
 
-    /* 2. LOAD SCREEN ("Choose your weapon") */
-    #screen-load {
-      flex: 1;
+    .round-preview {
       display: flex;
-      flex-direction: column;
+      flex-wrap: wrap;
       justify-content: center;
-      gap: 12px;
+      gap: 8px;
     }
 
-    .weapon-panel {
-      border: 1.5px solid var(--border);
-      border-radius: 10px;
-      background: var(--surface);
-      padding: 18px;
-      transition: transform 140ms ease, border-color 140ms ease;
+    .pill {
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--cream);
+      color: var(--charcoal);
+      font-size: 0.88rem;
+      font-weight: 700;
     }
 
-    .weapon-panel:focus-within {
-      border-color: var(--primary);
-    }
-
-    .weapon-head {
+    /* Load screen */
+    .load-head {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: baseline;
       gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .weapon-head h2 {
-      font-size: 2.1rem;
-      color: var(--primary);
-    }
-
-    .char-badge {
-      font-family: var(--head);
-      font-size: 1.12rem;
-      letter-spacing: 0.06em;
-      color: var(--muted);
-    }
-
-    .warn-strip {
-      border-left: 4px solid var(--damage);
-      background: var(--panel);
-      padding: 9px 12px;
-      font-size: 0.94rem;
-      margin-bottom: 10px;
-      color: var(--text);
-      border-radius: 0 6px 6px 0;
-    }
-
-    input[type="file"] {
-      color: var(--muted);
-      font-family: var(--body);
-      font-size: 0.94rem;
-      max-width: 100%;
-      min-height: 44px;
       margin-bottom: 8px;
     }
 
-    input[type="file"]::file-selector-button {
-      font-family: var(--head);
-      font-size: 1rem;
-      letter-spacing: 0.05em;
-      background: var(--panel);
-      color: var(--text);
-      border: 1.5px solid var(--border);
-      border-radius: 6px;
-      padding: 7px 14px;
-      margin-right: 10px;
+    .picker-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .file-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 8px 16px;
+      border-radius: var(--radius-sm);
+      background: var(--cream);
+      color: var(--charcoal);
+      font-weight: 700;
+      font-size: 0.94rem;
       cursor: pointer;
     }
 
-    input[type="file"]::file-selector-button:hover {
-      border-color: var(--primary);
-      color: var(--primary);
+    .file-btn:hover { opacity: 0.9; }
+
+    select.section-select {
+      width: 100%;
+      min-height: 44px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--charcoal);
+      background: var(--cream);
+      color: var(--charcoal);
+      font-family: var(--mono);
+      font-size: 0.88rem;
     }
 
     textarea {
       width: 100%;
       padding: 12px;
-      background: var(--surface);
-      color: var(--text);
-      border: 1.5px solid var(--border);
-      border-radius: 8px;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--charcoal);
+      background: var(--cream);
+      color: var(--charcoal);
       font-family: var(--mono);
-      font-size: 13.5px;
+      font-size: 0.88rem;
       line-height: 1.45;
       resize: vertical;
-    }
-
-    textarea:focus {
-      border-color: var(--primary);
     }
 
     textarea#ans {
@@ -349,568 +256,420 @@
       font-size: 1rem;
     }
 
-    textarea::placeholder {
-      color: var(--muted);
-    }
-
     .actions {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 12px;
       align-items: center;
+      gap: 8px;
+      margin-top: 16px;
     }
 
-    .hint {
-      font-size: 0.85rem;
-      color: var(--muted);
+    .note {
+      font-size: 0.9rem;
+      color: var(--charcoal);
+      margin: 0 0 8px;
     }
 
-    /* 3. FIGHT SCREEN */
-    #screen-fight {
-      flex: 1;
+    /* Fight stage */
+    .progress-strip {
       display: flex;
-      flex-direction: column;
+      flex-wrap: wrap;
+      align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
     }
 
-    /* Dual Health Bars */
-    .hud-top {
+    .round-badge {
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--cream);
+      color: var(--charcoal);
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .overall-progress {
+      font-size: 0.92rem;
+      color: var(--cream);
+      font-weight: 700;
+    }
+
+    .arena {
+      position: relative;
       display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      align-items: center;
-      gap: 10px;
-      background: var(--surface);
-      border: 1.5px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      align-items: end;
+      padding: 16px;
+      border-radius: var(--radius);
+      background: rgba(247, 239, 232, 0.08);
+      overflow: hidden;
     }
 
-    .fighter-hud {
+    .fighter {
       position: relative;
       display: flex;
       flex-direction: column;
-      gap: 4px;
-      min-width: 0;
+      align-items: center;
+      gap: 8px;
     }
 
-    .fighter-name-row {
+    .hp-block {
+      width: 100%;
+    }
+
+    .hp-row {
       display: flex;
       justify-content: space-between;
-      align-items: baseline;
-      gap: 4px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--cream);
+      margin-bottom: 4px;
     }
 
-    .fighter-name {
-      font-family: var(--head);
-      font-size: 1.25rem;
-      letter-spacing: 0.05em;
-    }
-
-    .fighter-hud.player .fighter-name { color: var(--player); }
-    .fighter-hud.boss .fighter-name { color: var(--boss); }
-
-    .fighter-hp-num {
-      font-family: var(--head);
-      font-size: 1.25rem;
-      color: var(--text);
-    }
-
-    .bar-frame {
-      position: relative;
-      height: 18px;
-      background: var(--panel);
-      border: 1.5px solid var(--border);
+    .hp-track {
+      height: 16px;
+      background: rgba(247, 239, 232, 0.2);
       border-radius: 999px;
       overflow: hidden;
     }
 
-    .bar-trail {
-      position: absolute;
-      inset: 0 auto 0 0;
+    .hp-fill {
+      height: 100%;
       width: 100%;
-      background: var(--grad-cta);
-      transition: width 750ms cubic-bezier(0.22, 1, 0.36, 1) 180ms;
+      border-radius: 999px;
+      transition: width 360ms ease;
     }
 
-    .bar-fill {
-      position: absolute;
-      inset: 0 auto 0 0;
-      width: 100%;
-      transition: width 190ms ease-out;
-    }
+    .hp-fill.player { background: var(--peacock); }
+    .hp-fill.boss { background: var(--hazel); }
 
-    .fighter-hud.player .bar-fill { background: var(--player); }
-    .fighter-hud.boss .bar-fill { background: var(--boss); }
-
-    .fighter-hud.boss .bar-trail,
-    .fighter-hud.boss .bar-fill {
-      left: auto;
-      right: 0;
-    }
-
-    .round-center {
-      text-align: center;
-      padding: 0 6px;
-    }
-
-    .round-num {
-      font-family: var(--head);
-      font-size: 1.55rem;
-      line-height: 0.95;
-      color: var(--primary);
-    }
-
-    .turn-pips {
+    .avatar-wrap {
+      position: relative;
+      width: 112px;
+      height: 112px;
       display: flex;
+      align-items: center;
       justify-content: center;
-      gap: 4px;
-      margin-top: 4px;
     }
 
-    .pip {
-      width: 10px;
-      height: 6px;
-      border-radius: 2px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-    }
-
-    .pip.current { background: var(--signal); border-color: var(--text); }
-    .pip.good { background: var(--success); border-color: var(--success); }
-    .pip.weak { background: var(--damage); border-color: var(--damage); }
-
-    .dmg-pop {
+    .dmg-float {
       position: absolute;
-      top: 10px;
-      right: 6px;
+      top: 0;
       font-family: var(--head);
-      font-size: 2rem;
-      line-height: 1;
-      color: var(--damage);
-      background: var(--surface);
-      padding: 1px 6px;
-      border: 1.5px solid var(--damage);
-      border-radius: 4px;
+      font-size: 1.5rem;
+      font-weight: 800;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: var(--hazel);
+      color: #FFFFFF;
       opacity: 0;
       pointer-events: none;
-      z-index: 10;
     }
 
-    .fighter-hud.boss .dmg-pop {
-      right: auto;
-      left: 6px;
+    .dmg-float.show {
+      animation: floatDmg 750ms ease-out forwards;
     }
 
-    .dmg-pop.show {
-      animation: dmgRise 390ms ease-out forwards;
+    /* Projectiles (CSS + SVG only, 400-900 ms) */
+    .projectile {
+      position: absolute;
+      top: 56%;
+      left: 22%;
+      width: 34px;
+      height: 34px;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 6;
     }
 
-    @keyframes dmgRise {
-      0% { opacity: 1; transform: translateY(0) scale(0.92); }
-      65% { opacity: 1; transform: translateY(-18px) scale(1.08); }
-      100% { opacity: 0; transform: translateY(-30px) scale(0.96); }
+    .projectile.fly-plane {
+      animation: flyPlane 680ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
-    /* Arena centre stage: Examiner + status */
-    .arena-centre {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 6px 0 4px;
-      gap: 6px;
+    .projectile.fly-ball {
+      left: 74%;
+      animation: flyBall 620ms ease-in-out forwards;
     }
 
-    .boss-stage-svg {
-      width: 132px;
-      height: 132px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      animation: bossFloat 3s ease-in-out infinite;
+    .coin-fly {
+      position: absolute;
+      top: 40%;
+      left: 50%;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--tan);
+      color: var(--charcoal);
+      font-size: 0.9rem;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 7;
     }
 
-    .status-tags {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 8px;
+    .coin-fly.show {
+      animation: coinArc 760ms ease-out forwards;
     }
 
-    .tag-sharp {
-      font-family: var(--head);
+    @keyframes floatDmg {
+      0% { opacity: 1; transform: translateY(0); }
+      75% { opacity: 1; transform: translateY(-22px); }
+      100% { opacity: 0; transform: translateY(-32px); }
+    }
+
+    @keyframes flyPlane {
+      0% { opacity: 1; transform: translate(0, 0) rotate(-10deg) scale(1); }
+      55% { opacity: 1; transform: translate(160px, -28px) rotate(6deg) scale(1.1); }
+      100% { opacity: 0; transform: translate(310px, -6px) rotate(14deg) scale(0.8); }
+    }
+
+    @keyframes flyBall {
+      0% { opacity: 1; transform: translate(0, 0) rotate(0deg); }
+      50% { opacity: 1; transform: translate(-165px, -30px) rotate(-180deg); }
+      100% { opacity: 0; transform: translate(-310px, 0) rotate(-360deg); }
+    }
+
+    @keyframes coinArc {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      100% { opacity: 0; transform: translate(110px, -84px) scale(0.85); }
+    }
+
+    @keyframes jump {
+      0%, 100% { transform: translateY(0); }
+      40% { transform: translateY(-18px); }
+    }
+
+    @keyframes wobble {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-6deg); }
+      50% { transform: rotate(6deg); }
+      75% { transform: rotate(-3deg); }
+    }
+
+    @keyframes glassesTilt {
+      0%, 100% { transform: rotate(0deg); }
+      35% { transform: rotate(12deg) translateY(2px); }
+      70% { transform: rotate(-6deg); }
+    }
+
+    .do-jump { animation: jump 520ms ease-out; }
+    .do-wobble { animation: wobble 520ms ease-in-out; }
+    .do-tilt .boss-glasses { transform-origin: 50px 44px; animation: glassesTilt 650ms ease-out; }
+
+    /* Boss line */
+    .boss-line {
+      background: var(--cream);
+      color: var(--charcoal);
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
       font-size: 0.98rem;
-      letter-spacing: 0.06em;
-      padding: 2px 10px;
-      border: 1.5px solid var(--border);
-      border-radius: 6px;
-      background: var(--surface);
-      color: var(--muted);
-    }
-
-    .tag-sharp.combo-armed {
-      background: var(--grad-cta);
-      color: var(--panel);
-      border-color: var(--warn);
-    }
-
-    .tag-sharp.mood-angry { border-color: var(--damage); color: var(--damage); }
-    .tag-sharp.mood-calm { border-color: var(--success); color: var(--success); }
-    .tag-sharp.mood-doubtful { border-color: var(--boss); color: var(--boss); }
-    .tag-sharp.mood-defeated { border-color: var(--success); color: var(--success); }
-
-    /* RPG Typewriter Dialogue Box */
-    .dialogue-box {
-      border: 1.5px solid var(--border);
-      border-left: 4px solid var(--boss);
-      border-radius: 8px;
-      background: var(--panel);
-      padding: 10px 14px;
-      cursor: pointer;
-      position: relative;
-      transition: transform 120ms ease, border-color 120ms ease;
-    }
-
-    .dialogue-box:hover {
-      border-color: var(--primary);
-      transform: translateY(-1px);
-    }
-
-    .dialogue-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-family: var(--head);
-      font-size: 0.98rem;
-      letter-spacing: 0.06em;
-      color: var(--boss);
-      margin-bottom: 2px;
-    }
-
-    .dialogue-text {
-      margin: 0;
-      font-size: 1.02rem;
-      color: var(--text);
-      min-height: 1.5em;
-    }
-
-    /* Tactile Question / Sabotage / Answer panels */
-    .action-panel {
-      border: 1.5px solid var(--border);
-      border-radius: 10px;
-      background: var(--surface);
-      padding: 14px;
-      transition: border-color 120ms ease;
-    }
-
-    .action-panel:focus-within {
-      border-color: var(--primary);
-    }
-
-    .fb-strip {
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--primary);
-      background: var(--panel);
-      padding: 9px 12px;
-      margin-bottom: 10px;
-      font-size: 0.96rem;
-      color: var(--text);
-      border-radius: 0 6px 6px 0;
-    }
-
-    .fb-strip.good { border-left-color: var(--success); }
-    .fb-strip.weak { border-left-color: var(--damage); }
-
-    .score-chip {
-      display: inline-block;
-      font-family: var(--head);
-      font-size: 0.98rem;
-      letter-spacing: 0.05em;
-      padding: 1px 8px;
-      margin-right: 6px;
-      border-radius: 4px;
-      background: var(--panel);
-      color: var(--text);
-    }
-
-    .score-chip.good { background: var(--success); color: var(--panel); }
-    .score-chip.weak { background: var(--damage); color: var(--text); }
-
-    .q-title {
-      font-family: var(--body);
-      font-size: 1.1rem;
       font-weight: 700;
-      line-height: 1.35;
-      color: var(--text);
-      margin: 0 0 8px;
     }
 
-    .quote-label {
-      display: inline-block;
+    /* Feedback banner */
+    .fb-box {
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      margin-bottom: 12px;
+      font-size: 0.96rem;
+    }
+
+    .fb-box.correct { background: var(--peacock); color: #FFFFFF; }
+    .fb-box.wrong { background: var(--hazel); color: #FFFFFF; }
+    .fb-box.partial { background: var(--cream); color: var(--charcoal); border: 2px solid var(--charcoal); }
+
+    .fb-head {
       font-family: var(--head);
-      font-size: 0.92rem;
-      letter-spacing: 0.06em;
-      color: var(--success);
-      margin-bottom: 3px;
+      font-size: 1.05rem;
+      margin-bottom: 4px;
+    }
+
+    .file-chip {
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      color: var(--charcoal);
+      opacity: 0.85;
+      margin-bottom: 6px;
+    }
+
+    .q-text {
+      font-family: var(--head);
+      font-size: 1.25rem;
+      line-height: 1.3;
+      color: var(--charcoal);
+      margin: 0 0 12px;
     }
 
     pre#quote {
-      margin: 0 0 10px;
-      padding: 9px 11px;
-      background: var(--bg);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--primary);
-      border-radius: 0 6px 6px 0;
+      margin: 0 0 12px;
+      padding: 12px;
+      background: var(--cream);
+      color: var(--charcoal);
+      border-left: 4px solid var(--peacock);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
       font-family: var(--mono);
-      font-size: 13px;
+      font-size: 0.84rem;
       white-space: pre-wrap;
       overflow-wrap: anywhere;
     }
 
-    /* Sabotage Target Lines (clean white code panel with dark monospace text) */
+    /* Sabotage code lines */
     .sab-lines {
-      background: var(--surface);
-      border: 1.5px solid var(--damage);
-      border-radius: 8px;
-      max-height: 270px;
+      background: var(--cream);
+      border: 2px solid var(--charcoal);
+      border-radius: var(--radius-sm);
+      max-height: 280px;
       overflow-y: auto;
-      margin: 8px 0 10px;
+      margin: 8px 0 12px;
     }
 
-    .line-target {
+    .line-btn {
       display: flex;
       gap: 10px;
       width: 100%;
       min-height: 40px;
-      padding: 7px 10px;
+      padding: 8px 12px;
       border: 0;
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid rgba(51, 50, 56, 0.16);
       border-radius: 0;
-      background: var(--surface);
-      color: var(--text);
+      background: var(--cream);
+      color: var(--charcoal);
       text-align: left;
       font-family: var(--mono);
-      font-size: 13px;
-      line-height: 1.4;
-      letter-spacing: 0;
+      font-size: 0.84rem;
+      font-weight: 400;
       cursor: pointer;
     }
 
-    .line-target:last-child { border-bottom: 0; }
-
-    .line-target:hover:not(:disabled) {
-      background: var(--panel);
-      color: var(--primary);
+    .line-btn:hover:not(:disabled) {
+      background: #EBD8C6;
       transform: none;
     }
 
-    .line-target.hit-right {
-      background: var(--panel);
-      color: var(--success);
-      border-left: 4px solid var(--success);
-    }
+    .line-btn.right { background: var(--peacock); color: #FFFFFF; font-weight: 700; }
+    .line-btn.wrong { background: var(--hazel); color: #FFFFFF; font-weight: 700; }
 
-    .line-target.hit-wrong {
-      background: var(--surface);
-      color: var(--warn);
-      border-left: 4px solid var(--damage);
-    }
-
-    .ln {
-      color: var(--muted);
-      min-width: 26px;
-      text-align: right;
-      flex-shrink: 0;
-    }
-
-    .lc {
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-      flex: 1;
-    }
+    .ln { opacity: 0.65; min-width: 28px; text-align: right; flex-shrink: 0; }
+    .lc { white-space: pre-wrap; overflow-wrap: anywhere; flex: 1; }
 
     .diff-box {
-      background: var(--bg);
-      border: 1.5px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 10px;
-      margin-bottom: 10px;
+      background: var(--cream);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      margin-bottom: 12px;
       font-family: var(--mono);
-      font-size: 13px;
+      font-size: 0.84rem;
     }
 
-    .diff-orig { color: var(--success); margin-bottom: 4px; overflow-wrap: anywhere; font-weight: 600; }
-    .diff-brok { color: var(--damage); overflow-wrap: anywhere; font-weight: 600; }
+    .diff-orig { color: var(--charcoal); margin-bottom: 4px; }
+    .diff-brok { color: var(--hazel); font-weight: 700; }
 
-    /* Error / Status bar */
-    .sys-msg {
+    /* Round Banner Overlay (skippable on tap, 400-700 ms) */
+    .banner-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(51, 50, 56, 0.88);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 16px;
+      z-index: 50;
+      cursor: pointer;
+    }
+
+    .banner-card {
+      background: var(--tan);
+      color: var(--charcoal);
+      border-radius: var(--radius);
+      padding: 24px 36px;
+    }
+
+    .banner-card h2 { font-size: clamp(2rem, 8vw, 3rem); }
+    .banner-card p { margin: 6px 0 0; font-weight: 700; }
+
+    /* Status / Error */
+    .status-bar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      margin-top: 10px;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--primary);
-      border-radius: 0 6px 6px 0;
-      background: var(--surface);
-      color: var(--text);
-      font-weight: 600;
+      gap: 8px;
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      background: var(--cream);
+      color: var(--charcoal);
+      font-weight: 700;
     }
 
-    .sys-msg.is-error {
-      border-left-color: var(--damage);
-      background: var(--surface);
-      color: var(--warn);
+    .status-bar.is-error {
+      background: var(--hazel);
+      color: #FFFFFF;
     }
 
-    /* Fullscreen Overlays: VS intro, Round banner, PASSED/FAILED zoom */
-    .splash-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(33, 34, 57, 0.94);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      z-index: 60;
-      pointer-events: none;
-      padding: 16px;
-    }
-
-    .vs-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: center;
-      gap: 18px;
-      animation: zoomSlam 340ms ease-out;
-    }
-
-    .vs-name {
-      font-family: var(--head);
-      font-size: clamp(2.4rem, 9vw, 4rem);
-      letter-spacing: 0.05em;
-    }
-
-    .vs-name.you { color: var(--player); }
-    .vs-name.boss { color: var(--boss); }
-
-    .vs-word {
-      font-family: var(--head);
-      font-size: clamp(3.4rem, 12vw, 5.2rem);
-      color: var(--panel);
-      background: var(--grad-cta);
-      padding: 2px 18px;
-      border: 2px solid var(--warn);
-      border-radius: 8px;
-      line-height: 1;
-    }
-
-    .round-banner-text {
-      font-family: var(--head);
-      font-size: clamp(3rem, 12vw, 5.2rem);
-      letter-spacing: 0.05em;
-      color: var(--primary);
-      animation: zoomSlam 300ms ease-out;
-    }
-
-    .round-banner-text.sabotage {
-      color: var(--damage);
-    }
-
-    .verdict-zoom {
-      font-family: var(--head);
-      font-size: clamp(4rem, 15vw, 7rem);
-      letter-spacing: 0.06em;
-      animation: slowZoom 1200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-
-    .verdict-zoom.pass { color: var(--success); }
-    .verdict-zoom.fail { color: var(--damage); }
-
-    @keyframes zoomSlam {
-      0% { transform: scale(1.35); opacity: 0; }
-      100% { transform: scale(1); opacity: 1; }
-    }
-
-    @keyframes slowZoom {
-      0% { transform: scale(0.8); opacity: 0; }
-      25% { opacity: 1; }
-      100% { transform: scale(1.08); opacity: 1; }
-    }
-
-    /* 5. RESULT SCREEN */
-    #screen-result {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .result-banner {
+    /* Result screen */
+    .result-hero {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 16px;
-      padding: 16px;
-      background: var(--surface);
-      border: 1.5px solid var(--border);
-      border-left-width: 6px;
-      border-radius: 10px;
+      margin-bottom: 16px;
     }
 
-    .result-banner.win { border-left-color: var(--success); }
-    .result-banner.lose { border-left-color: var(--damage); }
-    .result-banner.draw { border-left-color: var(--primary); }
-
-    .rank-letter {
+    .rank-circle {
+      width: 72px;
+      height: 72px;
+      border-radius: 999px;
+      background: var(--peacock);
+      color: #FFFFFF;
       font-family: var(--head);
-      font-size: clamp(4.2rem, 15vw, 5.8rem);
-      line-height: 0.85;
-      color: var(--primary);
-      min-width: 68px;
-      text-align: center;
+      font-size: 2.5rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
     }
 
-    .rank-letter.win { color: var(--success); }
-    .rank-letter.lose { color: var(--damage); }
+    .rank-circle.lose { background: var(--hazel); }
 
-    .stats-strip {
+    .stats-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
       gap: 8px;
+      margin-bottom: 16px;
     }
 
-    .stat-tile {
-      background: var(--surface);
-      border: 1.5px solid var(--border);
-      border-radius: 8px;
-      padding: 12px 8px;
+    .stat-box {
+      background: var(--cream);
+      color: var(--charcoal);
+      border-radius: var(--radius-sm);
+      padding: 12px;
       text-align: center;
     }
 
-    .stat-val {
-      font-family: var(--head);
-      font-size: 2.2rem;
-      line-height: 1;
-      color: var(--text);
+    .stat-num { font-family: var(--head); font-size: 1.8rem; font-weight: 800; line-height: 1; }
+    .stat-lbl { font-size: 0.85rem; margin-top: 4px; }
+
+    .badges-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 8px 0 16px;
     }
 
-    .stat-lbl {
-      font-size: 0.86rem;
-      color: var(--muted);
-      font-weight: 600;
+    .badge-chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--peacock);
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 0.88rem;
     }
 
     .revise-list {
-      margin: 0;
+      margin: 8px 0 0;
       padding: 0;
       list-style: none;
       display: flex;
@@ -919,84 +678,36 @@
     }
 
     .revise-item {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--damage);
-      border-radius: 0 8px 8px 0;
-      padding: 10px 12px;
+      background: var(--cream);
+      color: var(--charcoal);
+      border-left: 4px solid var(--hazel);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: 12px;
     }
 
-    .revise-item.clean { border-left-color: var(--success); }
-    .revise-q { font-weight: 700; color: var(--text); margin-bottom: 3px; }
+    .revise-item.clean { border-left-color: var(--peacock); }
+    .revise-q { font-weight: 700; margin-bottom: 4px; }
     .revise-code {
       font-family: var(--mono);
-      font-size: 12.5px;
-      color: var(--primary);
-      background: var(--bg);
+      font-size: 0.82rem;
+      background: rgba(51, 50, 56, 0.08);
       padding: 2px 6px;
       border-radius: 4px;
-      display: inline-block;
       margin-bottom: 4px;
+      display: inline-block;
       overflow-wrap: anywhere;
     }
-    .revise-a { font-size: 0.94rem; color: var(--muted); }
 
-    /* 360px phone layout */
+    /* 360px mobile */
     @media (max-width: 440px) {
-      .shell { padding: 10px 8px 22px; }
-      .hud-top { grid-template-columns: 1fr 1fr; row-gap: 6px; }
-      .round-center { grid-column: 1 / -1; order: -1; }
-      .boss-stage-svg { width: 104px; height: 104px; }
-      .fighter-name, .fighter-hp-num { font-size: 1.12rem; }
-      .bar-frame { height: 16px; }
-      .actions button { width: 100%; }
-      .stat-val { font-size: 1.8rem; }
-      .result-banner { justify-content: center; text-align: center; }
+      .app { padding: 12px 10px 32px; gap: 12px; }
+      .card { padding: 16px; }
+      .avatar-wrap { width: 92px; height: 92px; }
+      .arena { gap: 10px; padding: 12px; }
+      .actions button, .file-btn { width: 100%; }
+      .title-avatars { gap: 12px; }
     }
 
-    .picker-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-      margin-bottom: 8px;
-    }
-
-    .file-select {
-      width: 100%;
-      min-height: 44px;
-      padding: 8px 12px;
-      margin-bottom: 8px;
-      background: var(--panel);
-      color: var(--text);
-      border: 1.5px solid var(--border);
-      border-radius: 8px;
-      font-family: var(--mono);
-      font-size: 13px;
-    }
-
-    .project-meta {
-      font-size: 0.88rem;
-      color: var(--muted);
-      margin-bottom: 8px;
-    }
-
-    .round-file-chip {
-      font-family: var(--mono);
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
-
-    /* 8px calm spacing polish */
-    .shell { padding: 16px 16px 32px; gap: 8px; }
-    .sys-bar { margin-bottom: 8px; padding-bottom: 8px; }
-    #screen-fight { gap: 16px; }
-    .hud-top { padding: 12px 16px; gap: 16px; }
-    .action-panel { padding: 16px; }
-    .actions { gap: 8px; margin-top: 16px; }
-
-    /* Reduced motion */
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: 0.01ms !important;
@@ -1007,138 +718,134 @@
   </style>
 </head>
 <body>
-  <div id="flash-layer" class="flash-layer" aria-hidden="true"></div>
-
-  <!-- Full-screen transient overlays -->
-  <div id="splash-overlay" class="splash-overlay" hidden aria-hidden="true"></div>
-
-  <main id="arena-root" class="shell">
-    <div class="sys-bar">
-      <span class="sys-mark">VIVA BOSS</span>
-      <button id="btn-sound" type="button" class="ghost small" aria-pressed="false">SOUND OFF</button>
+  <div id="banner-overlay" class="banner-overlay" hidden role="status" aria-live="polite">
+    <div class="banner-card">
+      <h2 id="banner-title">Round 1: Code</h2>
+      <p id="banner-sub">5 questions about real functions</p>
     </div>
+  </div>
+
+  <main class="app">
+    <header class="topbar">
+      <span class="brand">Viva Boss</span>
+      <div class="topbar-right">
+        <span id="streak-chip" class="flame-chip" hidden>🔥 <span id="streak-val">0</span></span>
+        <span class="reward-chip">● <span id="coins-val">0</span> · ★ <span id="stars-val">0</span></span>
+        <button id="btn-sound" type="button" class="secondary small" aria-pressed="false">Sound off</button>
+      </div>
+    </header>
 
     <!-- 1. TITLE SCREEN -->
-    <section id="screen-title" aria-labelledby="title-heading">
-      <div class="logo-wrap">
-        <div class="logo-kicker">CODE REVIEW FIGHTER</div>
-        <h1 id="title-heading" class="logo-main">VIVA BOSS</h1>
+    <section id="screen-title" class="card title-screen">
+      <h1>Viva Boss</h1>
+      <div class="title-avatars" aria-hidden="true">
+        <svg id="title-student" viewBox="0 0 100 100" width="96" height="96"></svg>
+        <svg id="title-examiner" viewBox="0 0 100 100" width="96" height="96"></svg>
       </div>
-      <div class="title-boss" aria-hidden="true">
-        <svg id="title-examiner-svg" viewBox="0 0 100 100" width="160" height="160"></svg>
+      <p class="title-sub">You built it with AI. Now explain it to The Examiner across 15 questions and 5 rounds.</p>
+      <div class="round-preview" aria-hidden="true">
+        <span class="pill">Code 5</span>
+        <span class="pill">Problem 4</span>
+        <span class="pill">Flow 3</span>
+        <span class="pill">Sabotage 2</span>
+        <span class="pill">What-if 1</span>
       </div>
-      <p class="title-sub">You built it with AI. Now survive 5 turns against The Examiner.</p>
-      <button id="btn-start-flow" type="button" class="big-start">START FIGHT</button>
+      <button id="btn-start" type="button">Start fight</button>
     </section>
 
-    <!-- 2. LOAD SCREEN ("Choose your weapon") -->
-    <section id="screen-load" hidden aria-labelledby="load-heading">
-      <div class="weapon-panel">
-        <div class="weapon-head">
-          <h2 id="load-heading">CHOOSE YOUR WEAPON</h2>
-          <span id="code-count" class="char-badge">0 / 10000</span>
-        </div>
-        <div class="warn-strip">
-          Pick a project folder, pick one file (up to 1 MB), or paste code. We skip <code>.env</code>, <code>node_modules</code>, <code>.git</code>, lock files, and binaries. Your real files are never changed.
-        </div>
-        <div class="picker-row">
-          <label class="ghost small" style="display:inline-flex;align-items:center;padding:8px 14px;border:1.5px solid var(--border);border-radius:6px;background:var(--panel);color:var(--text);font-family:var(--head);font-size:1rem;letter-spacing:0.05em;cursor:pointer;min-height:44px;">
-            PICK PROJECT FOLDER
-            <input type="file" id="folder" webkitdirectory directory multiple hidden aria-label="Pick a project folder" />
-          </label>
-          <label class="ghost small" style="display:inline-flex;align-items:center;padding:8px 14px;border:1.5px solid var(--border);border-radius:6px;background:var(--panel);color:var(--text);font-family:var(--head);font-size:1rem;letter-spacing:0.05em;cursor:pointer;min-height:44px;">
-            PICK ONE FILE
-            <input type="file" id="file" hidden aria-label="Pick a code file" />
-          </label>
-        </div>
-        <div id="project-meta" class="project-meta" hidden></div>
-        <select id="section-select" class="file-select" hidden aria-label="Select file and line range"></select>
-        <textarea
-          id="code"
-          rows="10"
-          maxlength="10000"
-          aria-label="Active code section"
-          placeholder="Paste at least 40 characters of code to defend, or pick a file/folder above..."
-        ></textarea>
-        <div class="actions">
-          <button id="btn-begin" type="button">ENTER ARENA</button>
-          <button id="btn-back-title" type="button" class="ghost">BACK</button>
-        </div>
+    <!-- 2. LOAD SCREEN -->
+    <section id="screen-load" class="card" hidden>
+      <div class="load-head">
+        <h2>Load your project</h2>
+        <span id="code-count" class="pill">0 / 20000 chars</span>
+      </div>
+      <p class="note">Upload up to 20 MB in your browser (we skip <code>.env</code>, <code>node_modules</code>, <code>.git</code>, lock files and binaries). Real files are never modified.</p>
+
+      <div class="picker-row">
+        <label class="file-btn">
+          Pick project folder
+          <input id="folder" type="file" webkitdirectory directory multiple hidden />
+        </label>
+        <label class="file-btn">
+          Pick code file(s)
+          <input id="file" type="file" multiple hidden />
+        </label>
+      </div>
+
+      <p id="project-meta" class="note" hidden></p>
+      <select id="section-select" class="section-select" hidden aria-label="Choose active code section"></select>
+
+      <textarea id="code" rows="9" maxlength="20000" aria-label="Your code" placeholder="Paste code here, or pick a folder / file above..."></textarea>
+
+      <div class="actions">
+        <button id="btn-begin" type="button">Begin 15-question viva</button>
+        <button id="btn-back" type="button" class="secondary">Back</button>
       </div>
     </section>
 
     <!-- 3. FIGHT SCREEN -->
-    <section id="screen-fight" hidden aria-label="Boss fight arena">
-      <!-- Top dual fighting-game health bars -->
-      <div class="hud-top">
-        <div id="player-card" class="fighter-hud player">
-          <div id="player-pop" class="dmg-pop" aria-hidden="true"></div>
-          <div class="fighter-name-row">
-            <span class="fighter-name">YOU</span>
-            <span id="player-hp-text" class="fighter-hp-num">100</span>
-          </div>
-          <div id="player-hp-bar" class="bar-frame" role="progressbar" aria-label="Your health" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
-            <div id="player-hp-trail" class="bar-trail"></div>
-            <div id="player-hp-fill" class="bar-fill"></div>
-          </div>
-        </div>
-
-        <div class="round-center">
-          <div id="turn-label" class="round-num">T1/5</div>
-          <div id="turn-pips" class="turn-pips" aria-hidden="true"></div>
-        </div>
-
-        <div id="boss-card" class="fighter-hud boss">
-          <div id="boss-pop" class="dmg-pop" aria-hidden="true"></div>
-          <div class="fighter-name-row">
-            <span id="boss-hp-text" class="fighter-hp-num">100</span>
-            <span class="fighter-name">EXAMINER</span>
-          </div>
-          <div id="boss-hp-bar" class="bar-frame" role="progressbar" aria-label="Boss health" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
-            <div id="boss-hp-trail" class="bar-trail"></div>
-            <div id="boss-hp-fill" class="bar-fill"></div>
-          </div>
-        </div>
+    <section id="screen-fight" hidden style="display:flex;flex-direction:column;gap:16px;">
+      <div class="progress-strip">
+        <span id="round-pill" class="round-badge">Code 1/5</span>
+        <span id="overall-progress" class="overall-progress">Question 1 of 15</span>
       </div>
 
-      <!-- Centre Boss Stage -->
-      <div class="arena-centre">
-        <div class="boss-stage-svg" aria-hidden="true">
-          <svg id="boss-svg" viewBox="0 0 100 100" width="128" height="128"></svg>
+      <div class="arena">
+        <!-- Student -->
+        <div class="fighter">
+          <div class="hp-block">
+            <div class="hp-row"><span>You</span><span id="player-hp-txt">150 / 150</span></div>
+            <div class="hp-track" role="progressbar" aria-label="Your health" aria-valuemin="0" aria-valuemax="150" aria-valuenow="150" id="player-hp-bar">
+              <div id="player-hp-fill" class="hp-fill player"></div>
+            </div>
+          </div>
+          <div id="student-wrap" class="avatar-wrap">
+            <span id="player-dmg" class="dmg-float" aria-hidden="true"></span>
+            <svg id="student-svg" viewBox="0 0 100 100" width="104" height="104"></svg>
+          </div>
         </div>
-        <div class="status-tags">
-          <span id="boss-mood-tag" class="tag-sharp mood-calm">CALM</span>
-          <span id="turn-mode-tag" class="tag-sharp">QUESTION</span>
-          <span id="combo-tag" class="tag-sharp">STREAK 0/3</span>
+
+        <!-- Examiner -->
+        <div class="fighter">
+          <div class="hp-block">
+            <div class="hp-row"><span>The Examiner</span><span id="boss-hp-txt">150 / 150</span></div>
+            <div class="hp-track" role="progressbar" aria-label="Examiner health" aria-valuemin="0" aria-valuemax="150" aria-valuenow="150" id="boss-hp-bar">
+              <div id="boss-hp-fill" class="hp-fill boss"></div>
+            </div>
+          </div>
+          <div id="boss-wrap" class="avatar-wrap">
+            <span id="boss-dmg" class="dmg-float" aria-hidden="true"></span>
+            <svg id="boss-svg" viewBox="0 0 100 100" width="104" height="104"></svg>
+          </div>
         </div>
+
+        <!-- Paper plane / paper ball / flying coin -->
+        <svg id="proj-plane" class="projectile" viewBox="0 0 36 36" aria-hidden="true">
+          <polygon points="2,18 34,6 24,30 16,21" fill="#F7EFE8" stroke="#333238" stroke-width="2" />
+          <line x1="34" y1="6" x2="16" y2="21" stroke="#377B8E" stroke-width="2" />
+        </svg>
+        <svg id="proj-ball" class="projectile" viewBox="0 0 36 36" aria-hidden="true">
+          <circle cx="18" cy="18" r="11" fill="#F7EFE8" stroke="#8F4F45" stroke-width="2.5" />
+          <path d="M12 14 L20 20 M22 12 L15 24" stroke="#333238" stroke-width="2" />
+        </svg>
+        <span id="coin-fly" class="coin-fly" aria-hidden="true">+10 coins</span>
       </div>
 
-      <!-- RPG Dialogue Box (typewriter, tap to skip) -->
-      <div id="dialogue-box" class="dialogue-box" role="button" tabindex="0" aria-label="Examiner dialogue — tap to skip typing">
-        <div class="dialogue-head">
-          <span>THE EXAMINER</span>
-          <span id="dialogue-skip-hint">TAP TO SKIP</span>
-        </div>
-        <p id="boss-line" class="dialogue-text"></p>
-      </div>
+      <div id="boss-line" class="boss-line" aria-live="polite">Ready when you are. Take your time.</div>
 
-      <!-- Bottom Action / Question / Sabotage Panel -->
-      <div class="action-panel">
-        <div id="fb" class="fb-strip" aria-live="polite" hidden></div>
+      <div class="card">
+        <div id="fb-box" class="fb-box" hidden aria-live="polite"></div>
 
         <div id="question-panel" hidden>
-          <div id="active-file-chip" class="round-file-chip" hidden></div>
-          <h2 id="q-text" class="q-title"></h2>
-          <div id="quote-wrap" hidden>
-            <span class="quote-label">✓ VERIFIED LINE FROM YOUR CODE</span>
-            <pre id="quote"></pre>
-          </div>
+          <div id="file-chip" class="file-chip" hidden></div>
+          <h2 id="q-text" class="q-text"></h2>
+          <pre id="quote" hidden></pre>
         </div>
 
         <div id="sabotage-panel" hidden>
-          <div id="sab-file-chip" class="round-file-chip" hidden></div>
-          <h2 id="sab-heading" class="q-title">SABOTAGE: TAP THE BROKEN LINE</h2>
-          <div id="sab-lines" class="sab-lines" role="group" aria-label="Code lines — tap the broken line"></div>
+          <div id="sab-file-chip" class="file-chip" hidden></div>
+          <h2 id="sab-head" class="q-text">Tap the broken line</h2>
+          <div id="sab-lines" class="sab-lines" role="group" aria-label="Tap the sabotaged line"></div>
           <div id="sab-diff" class="diff-box" hidden>
             <div id="sab-orig" class="diff-orig"></div>
             <div id="sab-brok" class="diff-brok"></div>
@@ -1146,62 +853,48 @@
         </div>
 
         <div id="answer-panel" hidden>
-          <textarea
-            id="ans"
-            rows="3"
-            maxlength="800"
-            aria-label="Your answer"
-            placeholder="Explain it in your own words..."
-          ></textarea>
+          <textarea id="ans" rows="3" maxlength="900" aria-label="Your answer" placeholder="Explain it in your own words..."></textarea>
           <div class="actions">
-            <button id="btn-answer" type="button">STRIKE</button>
-            <button id="btn-idk" type="button" class="ghost">I DON'T KNOW</button>
-            <span class="hint">Ctrl+Enter to strike</span>
+            <button id="btn-submit" type="button">Submit answer</button>
+            <button id="btn-idk" type="button" class="secondary">I don’t know</button>
+            <span class="note" style="margin:0;">Ctrl+Enter to submit</span>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 5. RESULT SCREEN -->
-    <section id="screen-result" hidden aria-labelledby="res-title">
-      <div id="result-banner" class="result-banner">
-        <div id="rank-letter" class="rank-letter">S</div>
+    <!-- 4. RESULT SCREEN -->
+    <section id="screen-result" class="card" hidden>
+      <div class="result-hero">
+        <div id="rank-circle" class="rank-circle">A</div>
         <div style="flex:1;min-width:160px;">
-          <h2 id="res-title" style="font-size:2.6rem;">PASSED</h2>
-          <p id="res-sub" style="margin:4px 0 0;color:var(--muted);font-weight:600;"></p>
-        </div>
-        <svg id="end-boss-svg" viewBox="0 0 100 100" width="90" height="90" aria-hidden="true"></svg>
-      </div>
-
-      <div class="stats-strip">
-        <div class="stat-tile">
-          <div id="stat-player" class="stat-val">0</div>
-          <div class="stat-lbl">Your HP</div>
-        </div>
-        <div class="stat-tile">
-          <div id="stat-boss" class="stat-val">0</div>
-          <div class="stat-lbl">Boss HP</div>
-        </div>
-        <div class="stat-tile">
-          <div id="stat-streak" class="stat-val">0</div>
-          <div class="stat-lbl">Best streak</div>
+          <h2 id="res-title" style="font-size:2rem;">You won!</h2>
+          <p id="res-sub" class="note" style="margin:4px 0 0;"></p>
         </div>
       </div>
 
-      <div>
-        <h3 style="font-size:1.7rem;color:var(--primary);margin-bottom:8px;">TOPICS TO REVISE</h3>
-        <ul id="revise-list" class="revise-list"></ul>
+      <div class="stats-grid">
+        <div class="stat-box"><div id="stat-player" class="stat-num">150</div><div class="stat-lbl">Your HP</div></div>
+        <div class="stat-box"><div id="stat-boss" class="stat-num">0</div><div class="stat-lbl">Boss HP</div></div>
+        <div class="stat-box"><div id="stat-coins" class="stat-num">0</div><div class="stat-lbl">Coins</div></div>
+        <div class="stat-box"><div id="stat-stars" class="stat-num">0</div><div class="stat-lbl">Stars</div></div>
       </div>
+
+      <h3>Badges earned</h3>
+      <div id="badges-row" class="badges-row"></div>
+
+      <h3>Topics and lines to revise</h3>
+      <ul id="revise-list" class="revise-list"></ul>
 
       <div class="actions">
-        <button id="btn-fight-again" type="button">FIGHT AGAIN</button>
-        <button id="btn-new-code" type="button" class="ghost">NEW WEAPON</button>
+        <button id="btn-again" type="button">Fight again</button>
+        <button id="btn-new" type="button" class="secondary">Load new project</button>
       </div>
     </section>
 
-    <div id="status-bar" class="sys-msg" hidden role="alert" aria-live="assertive">
+    <div id="status-bar" class="status-bar" hidden role="alert">
       <span id="status-text"></span>
-      <button id="btn-retry" type="button" class="small" hidden>RETRY</button>
+      <button id="btn-retry" type="button" class="small" hidden>Retry</button>
     </div>
   </main>
 
@@ -1210,784 +903,549 @@
       "use strict";
 
       const $ = (id) => document.getElementById(id);
-      const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-      const TOTAL_TURNS = 5;
-      const ROUND_ORDER = ["code", "problem", "flow", "sabotage", "whatif"];
-      const ROUND_NAMES = {
-        code: "CODE",
-        problem: "PROBLEM",
-        flow: "FLOW",
-        sabotage: "SABOTAGE",
-        whatif: "WHAT-IF"
-      };
-      const MAX_FILE_BYTES = 1024 * 1024; // 1 MB
+      const MAX_HP = 150;
+      const BOSS_DMG = [0, 3, 7, 10];
+      const PLAYER_DMG = [10, 7, 3, 0];
+      const MAX_UPLOAD_BYTES = 20 * 1024 * 1024; // 20 MB read in browser
+      const MAX_FIGHT_CHARS = 20000;
       const MAX_SECTION_CHARS = 10000;
       const MAX_SUMMARY_CHARS = 3000;
-      const BOSS_DMG = [0, 10, 20, 30];
-      const PLAYER_DMG = [30, 20, 10, 0];
-      const SABOTAGE_DMG = 15;
 
-      const state = {
-        code: "",
-        lines: [],
-        startLine: 1,
-        activeFile: "pasted code",
-        fileList: [],
-        sections: [],      // [{ file, startLine, endLine, text }]
-        summary: "",
-        turn: 0,
-        roundType: "code",
-        playerHp: 100,
-        bossHp: 100,
-        streak: 0,
-        bestStreak: 0,
-        comboArmed: false,
-        followUpUsed: false,
-        inFollowUp: false,
-        mood: "calm",
-        fullDialogue: "",
-        asked: [],
-        usedSabLines: [],
-        currentQuestion: "",
-        currentQuote: "",
-        currentFile: "",
-        currentSabotage: null,
-        sabPhase: "pick",
-        turnResults: [],
-        weakItems: [],
-        busy: false,
-        soundOn: false,
-        retryAction: null
-      };
+      const ROUNDS = [
+        { type: "code", name: "Code", count: 5, badge: "Code Reader", sub: "5 questions about real functions" },
+        { type: "problem", name: "Problem", count: 4, badge: "Problem Finder", sub: "4 questions on who faces it and why it matters" },
+        { type: "flow", name: "Flow", count: 3, badge: "Flow Master", sub: "3 questions from click to response" },
+        { type: "sabotage", name: "Sabotage", count: 2, badge: "Bug Hunter", sub: "2 broken lines — tap and explain" },
+        { type: "whatif", name: "What-if", count: 1, badge: "Calm Under Pressure", sub: "1 question on failure, rate limits, or keys" }
+      ];
+      const TOTAL_Q = 15;
 
-      // ---- Project & Large File Chunking ----
       const SKIP_DIRS = /(^|\/)(node_modules|\.git|dist|build|\.next|\.vercel|__pycache__|coverage)(\/|$)/i;
       const SKIP_FILES = /(^|\/)(\.env(\..*)?|package-lock\.json|yarn\.lock|pnpm-lock\.yaml|.*\.lock|.*\.min\.(js|css))$/i;
       const BINARY_EXT = /\.(png|jpe?g|gif|webp|ico|bmp|pdf|zip|tar|gz|7z|rar|woff2?|ttf|eot|otf|mp3|mp4|wav|mov|avi|exe|dll|so|dylib|wasm|bin|class|pyc|db|sqlite)$/i;
       const FUNC_BOUNDARY = /^\s*(export\s+)?(async\s+)?(function\b|class\b|def\b|module\.exports\b|const\s+\w+\s*=\s*(async\s*)?\()/;
 
-      function shouldSkipFile(relPath) {
-        const clean = relPath.replace(/\\/g, "/");
-        return SKIP_DIRS.test(clean) || SKIP_FILES.test(clean) || BINARY_EXT.test(clean);
-      }
+      const state = {
+        fileList: [],
+        sections: [],      // up to 2 sections (<=20k chars total) used per fight
+        summary: "",
+        activeSecIdx: 0,
+        roundIdx: 0,
+        inRoundIdx: 0,
+        overallNum: 0,
+        roundQueue: [],    // pre-generated batch for current non-sabotage round
+        roundCorrect: 0,
+        badges: [],
+        playerHp: MAX_HP,
+        bossHp: MAX_HP,
+        coins: 0,
+        stars: 0,
+        streak: 0,
+        asked: [],
+        usedSabLines: [],
+        currentQ: null,    // { question, quote, file }
+        currentSab: null,  // { line, file, original, broken, why }
+        sabPhase: "pick",  // "pick" | "explain"
+        weakItems: [],
+        soundOn: false,
+        busy: false,
+        retryFn: null,
+        studentMood: "idle",
+        bossMood: "idle"
+      };
 
-      function splitIntoSections(fileName, content) {
-        const lines = content.split(/\r?\n/);
-        const out = [];
-        let buf = [];
-        let bufLen = 0;
-        let secStart = 1;
-
-        for (let i = 0; i < lines.length; i++) {
-          const line = lines[i];
-          const addLen = line.length + 1;
-          const isBoundary = FUNC_BOUNDARY.test(line);
-
-          // Split cleanly at function boundary once section is at least 40% full or about to exceed 10,000 chars
-          if (buf.length > 0 && ((bufLen + addLen > MAX_SECTION_CHARS) || (isBoundary && bufLen >= 4000))) {
-            out.push({
-              file: fileName,
-              startLine: secStart,
-              endLine: i,
-              text: buf.join("\n").slice(0, MAX_SECTION_CHARS)
-            });
-            buf = [];
-            bufLen = 0;
-            secStart = i + 1;
-          }
-          buf.push(line);
-          bufLen += addLen;
-        }
-        if (buf.length > 0 && buf.join("\n").trim().length > 0) {
-          out.push({
-            file: fileName,
-            startLine: secStart,
-            endLine: lines.length,
-            text: buf.join("\n").slice(0, MAX_SECTION_CHARS)
-          });
-        }
-        return out;
-      }
-
-      function selectSection(idx) {
-        const sec = state.sections[idx];
-        if (!sec) return;
-        state.activeFile = sec.file;
-        state.startLine = sec.startLine;
-        $("code").value = sec.text;
-        $("code-count").textContent = `${sec.text.length} / ${MAX_SECTION_CHARS}`;
-      }
-
-      function updateProjectMeta(skippedCount = 0) {
-        const meta = $("project-meta");
-        const sel = $("section-select");
-        if (state.sections.length === 0) {
-          meta.hidden = true;
-          sel.hidden = true;
-          return;
-        }
-        meta.textContent = `Loaded ${state.fileList.length} file(s), ${state.sections.length} section(s)` + (skippedCount ? ` · skipped ${skippedCount}` : "");
-        meta.hidden = false;
-
-        sel.innerHTML = "";
-        state.sections.forEach((sec, i) => {
-          const opt = document.createElement("option");
-          opt.value = String(i);
-          opt.textContent = `${sec.file} · lines ${sec.startLine}–${sec.endLine} (${sec.text.length} chars)`;
-          sel.appendChild(opt);
-        });
-        sel.hidden = false;
-        sel.value = "0";
-        selectSection(0);
-      }
-
-      async function ingestFiles(fileListObj) {
-        const files = Array.from(fileListObj || []);
-        if (files.length === 0) return;
-
-        const loadedNames = [];
-        const sections = [];
-        let readmeText = "";
-        let skipped = 0;
-
-        for (const f of files) {
-          const rel = (f.webkitRelativePath || f.name).replace(/\\/g, "/");
-          if (shouldSkipFile(rel) || f.size > MAX_FILE_BYTES) {
-            skipped += 1;
-            continue;
-          }
-          try {
-            const text = await f.text();
-            if (text.includes("\u0000")) { skipped += 1; continue; }
-            loadedNames.push(rel);
-            if (/(^|\/)readme\.md$/i.test(rel) && !readmeText) {
-              readmeText = text.slice(0, 1800);
-              continue;
-            }
-            if (text.trim().length >= 40) {
-              sections.push(...splitIntoSections(rel, text));
-            }
-          } catch {
-            skipped += 1;
-          }
-        }
-
-        state.fileList = loadedNames;
-        state.sections = sections;
-        const listSummary = `Files (${loadedNames.length}): ${loadedNames.slice(0, 40).join(", ")}`;
-        state.summary = (listSummary + (readmeText ? `\n\nREADME:\n${readmeText}` : "")).slice(0, MAX_SUMMARY_CHARS);
-
-        if (sections.length === 0) {
-          showStatus("No readable code sections (40+ chars) found in your selection.", true);
-          return;
-        }
-        showStatus("");
-        updateProjectMeta(skipped);
-      }
-
-      // ---- Typewriter RPG Dialogue ----
-      let typeTimer = null;
-      function speak(text) {
-        state.fullDialogue = String(text || "");
-        if (typeTimer) {
-          clearInterval(typeTimer);
-          typeTimer = null;
-        }
-        const el = $("boss-line");
-        const hint = $("dialogue-skip-hint");
-        if (reducedMotion() || !state.fullDialogue) {
-          el.textContent = state.fullDialogue;
-          hint.textContent = "";
-          return;
-        }
-        el.textContent = "";
-        hint.textContent = "TAP TO SKIP";
-        let i = 0;
-        typeTimer = setInterval(() => {
-          i += 1;
-          el.textContent = state.fullDialogue.slice(0, i);
-          if (i >= state.fullDialogue.length) {
-            clearInterval(typeTimer);
-            typeTimer = null;
-            hint.textContent = "";
-          }
-        }, 18);
-      }
-
-      function skipDialogue() {
-        if (typeTimer) {
-          clearInterval(typeTimer);
-          typeTimer = null;
-          $("boss-line").textContent = state.fullDialogue;
-          $("dialogue-skip-hint").textContent = "";
-        }
-      }
-
-      $("dialogue-box").addEventListener("click", skipDialogue);
-      $("dialogue-box").addEventListener("keydown", (e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          skipDialogue();
-        }
-      });
-
-      // ---- Web Audio (off by default) ----
+      // ---- Sound (Web Audio, off by default) ----
       let audioCtx = null;
       function sfx(kind) {
         if (!state.soundOn) return;
         try {
           if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
           const now = audioCtx.currentTime;
-          const tone = (freq, dur, type = "square", vol = 0.04, delay = 0) => {
-            const osc = audioCtx.createOscillator();
+          const tone = (freq, dur, type = "triangle", vol = 0.05, delay = 0) => {
+            const o = audioCtx.createOscillator();
             const g = audioCtx.createGain();
-            osc.type = type;
-            osc.frequency.value = freq;
+            o.type = type;
+            o.frequency.value = freq;
             g.gain.setValueAtTime(vol, now + delay);
             g.gain.exponentialRampToValueAtTime(0.0001, now + delay + dur);
-            osc.connect(g);
-            g.connect(audioCtx.destination);
-            osc.start(now + delay);
-            osc.stop(now + delay + dur);
+            o.connect(g); g.connect(audioCtx.destination);
+            o.start(now + delay); o.stop(now + delay + dur);
           };
-          if (kind === "tap") tone(480, 0.045, "triangle", 0.05);
-          else if (kind === "bossHit") { tone(160, 0.12, "sawtooth", 0.06); tone(360, 0.09, "triangle", 0.06, 0.04); }
-          else if (kind === "playerHit") { tone(140, 0.16, "sawtooth", 0.06); tone(95, 0.16, "square", 0.04, 0.05); }
-          else if (kind === "combo") { tone(523, 0.08, "triangle", 0.06); tone(659, 0.08, "triangle", 0.06, 0.07); tone(784, 0.14, "triangle", 0.07, 0.14); }
-          else if (kind === "sabotage") { tone(280, 0.08, "sawtooth", 0.06); tone(210, 0.12, "sawtooth", 0.06, 0.09); }
-          else if (kind === "win") { tone(523, 0.11, "triangle", 0.06); tone(659, 0.11, "triangle", 0.06, 0.1); tone(784, 0.22, "triangle", 0.07, 0.2); }
-          else if (kind === "lose") { tone(240, 0.15, "sawtooth", 0.05); tone(175, 0.24, "sawtooth", 0.05, 0.14); }
+          if (kind === "good") { tone(523, 0.09); tone(659, 0.12, "triangle", 0.05, 0.07); }
+          else if (kind === "bad") { tone(210, 0.16, "sawtooth", 0.04); }
+          else if (kind === "partial") { tone(392, 0.1); }
+          else if (kind === "streak") { tone(523, 0.08); tone(659, 0.08, "triangle", 0.05, 0.07); tone(784, 0.16, "triangle", 0.06, 0.14); }
+          else if (kind === "tap") { tone(440, 0.04); }
         } catch {}
       }
 
-      // ---- Original Geometric Boss SVG: The Examiner (sunset palette) ----
-      function examinerSvg(mood) {
-        let visor = "#00E5FF";
-        let accent = "#8B3DFF";
-        let eyes = "";
-        let mouth = "";
-
-        if (mood === "calm") {
-          visor = "#00E5FF";
-          accent = "#8B3DFF";
-          eyes = `<rect x="28" y="42" width="14" height="6" fill="#19C3C0"/><rect x="58" y="42" width="14" height="6" fill="#19C3C0"/>`;
-          mouth = `<line x1="39" y1="64" x2="61" y2="64" stroke="#FFFFFF" stroke-width="3"/>`;
-        } else if (mood === "doubtful") {
-          visor = "#FFD36E";
-          accent = "#FF7A59";
-          eyes = `<rect x="28" y="44" width="14" height="5" fill="#FFD36E"/><rect x="58" y="38" width="14" height="9" fill="#FFD36E"/>`;
-          mouth = `<path d="M38 66 L62 61" stroke="#FFD36E" stroke-width="3"/>`;
-        } else if (mood === "angry") {
-          visor = "#FF4F7A";
-          accent = "#FF4FA0";
-          eyes = `<polygon points="26,39 44,46 28,49" fill="#FF4F7A"/><polygon points="74,39 56,46 72,49" fill="#FF4F7A"/>`;
-          mouth = `<path d="M36 68 L44 62 L50 67 L56 62 L64 68" stroke="#FF4F7A" stroke-width="3" fill="none"/>`;
-        } else {
-          // defeated
-          visor = "#5A6472";
-          accent = "#19C3C0";
-          eyes = `<path d="M29 39 L41 51 M41 39 L29 51 M59 39 L71 51 M71 39 L59 51" stroke="#19C3C0" stroke-width="3.5"/>`;
-          mouth = `<rect x="42" y="61" width="16" height="8" fill="none" stroke="#5A6472" stroke-width="3"/>`;
+      // ---- Original Cartoon Inline SVG Avatars ----
+      function studentSvg(mood) {
+        let eyes = `<circle cx="39" cy="40" r="3.2" fill="#333238"/><circle cx="61" cy="40" r="3.2" fill="#333238"/>`;
+        let mouth = `<path d="M43 51 Q50 56 57 51" fill="none" stroke="#333238" stroke-width="2.8" stroke-linecap="round"/>`;
+        let extra = "";
+        if (mood === "thinking") {
+          eyes = `<circle cx="40" cy="39" r="3.2" fill="#333238"/><circle cx="62" cy="39" r="3.2" fill="#333238"/>`;
+          mouth = `<line x1="45" y1="52" x2="56" y2="50" stroke="#333238" stroke-width="2.6" stroke-linecap="round"/>`;
+          extra = `<circle cx="77" cy="22" r="4" fill="#F7EFE8"/><circle cx="84" cy="14" r="5" fill="#F7EFE8"/>`;
+        } else if (mood === "happy" || mood === "win") {
+          eyes = `<path d="M35 40 Q39 35 43 40 M57 40 Q61 35 65 40" fill="none" stroke="#333238" stroke-width="2.8" stroke-linecap="round"/>`;
+          mouth = `<path d="M41 49 Q50 59 59 49 Z" fill="#8F4F45"/>`;
+          if (mood === "win") extra = `<text x="74" y="24" font-size="16" fill="#D1AD8D">★</text>`;
+        } else if (mood === "oops" || mood === "lose") {
+          eyes = `<path d="M36 37 L42 43 M42 37 L36 43 M58 37 L64 43 M64 37 L58 43" stroke="#333238" stroke-width="2.5" stroke-linecap="round"/>`;
+          mouth = `<circle cx="50" cy="52" r="4" fill="none" stroke="#333238" stroke-width="2.5"/>`;
+          extra = `<text x="20" y="18" font-size="12" fill="#D1AD8D">★</text><text x="72" y="20" font-size="11" fill="#D1AD8D">★</text>`;
         }
-
         return `
-          <polygon points="50,6 84,22 90,62 66,92 34,92 10,62 16,22" fill="#0B132B" stroke="${accent}" stroke-width="4"/>
-          <polygon points="20,30 80,30 84,54 16,54" fill="#2B1055" stroke="${visor}" stroke-width="2.5"/>
-          <polygon points="36,6 64,6 58,20 42,20" fill="${accent}"/>
-          ${eyes}
-          ${mouth}
-          <line x1="16" y1="74" x2="28" y2="74" stroke="${accent}" stroke-width="2.5"/>
-          <line x1="72" y1="74" x2="84" y2="74" stroke="${accent}" stroke-width="2.5"/>
+          <rect x="20" y="58" width="60" height="32" rx="14" fill="#377B8E"/>
+          <circle cx="50" cy="40" r="24" fill="#F7EFE8" stroke="#333238" stroke-width="2.5"/>
+          <path d="M26 36 C28 14, 72 14, 74 36 C65 24, 35 24, 26 36 Z" fill="#333238"/>
+          ${eyes}${mouth}
+          <rect x="30" y="70" width="40" height="22" rx="4" fill="#D1AD8D" stroke="#333238" stroke-width="2"/>
+          <rect x="36" y="74" width="28" height="14" rx="2" fill="#333238"/>
+          ${extra}
         `;
       }
 
-      // ---- Visual Effects (all < 400 ms) ----
-      function flash(cls) {
-        if (reducedMotion()) return;
-        const el = $("flash-layer");
-        el.className = "flash-layer";
-        void el.offsetWidth;
-        el.classList.add(cls);
+      function examinerSvg(mood) {
+        let brows = `<path d="M30 33 L44 35 M56 35 L70 33" stroke="#333238" stroke-width="4" stroke-linecap="round"/>`;
+        let mouth = `<line x1="42" y1="54" x2="58" y2="54" stroke="#333238" stroke-width="2.8" stroke-linecap="round"/>`;
+        if (mood === "thinking") {
+          brows = `<path d="M30 34 L44 35 M56 30 Q63 26 70 32" fill="none" stroke="#333238" stroke-width="4" stroke-linecap="round"/>`;
+        } else if (mood === "happy" || mood === "win") {
+          brows = `<path d="M30 30 Q37 26 44 30 M56 30 Q63 26 70 30" fill="none" stroke="#333238" stroke-width="3.6" stroke-linecap="round"/>`;
+          mouth = `<path d="M41 51 Q50 60 59 51" fill="none" stroke="#333238" stroke-width="2.8" stroke-linecap="round"/>`;
+        } else if (mood === "oops" || mood === "lose") {
+          brows = `<path d="M30 36 L44 31 M56 31 L70 36" stroke="#333238" stroke-width="4" stroke-linecap="round"/>`;
+          mouth = `<path d="M42 56 Q50 49 58 56" fill="none" stroke="#333238" stroke-width="2.8" stroke-linecap="round"/>`;
+        }
+        return `
+          <rect x="20" y="60" width="60" height="32" rx="12" fill="#8F4F45"/>
+          <circle cx="50" cy="41" r="24" fill="#F7EFE8" stroke="#333238" stroke-width="2.5"/>
+          <path d="M27 33 C30 16, 70 16, 73 33 C62 24, 38 24, 27 33 Z" fill="#D1AD8D"/>
+          ${brows}
+          <g class="boss-glasses">
+            <circle cx="39" cy="43" r="8" fill="#F7EFE8" fill-opacity="0.5" stroke="#333238" stroke-width="2.8"/>
+            <circle cx="61" cy="43" r="8" fill="#F7EFE8" fill-opacity="0.5" stroke="#333238" stroke-width="2.8"/>
+            <line x1="47" y1="43" x2="53" y2="43" stroke="#333238" stroke-width="2.5"/>
+            <circle cx="39" cy="43" r="2.6" fill="#333238"/>
+            <circle cx="61" cy="43" r="2.6" fill="#333238"/>
+          </g>
+          ${mouth}
+          <rect x="74" y="48" width="6" height="36" rx="2" transform="rotate(20 77 66)" fill="#C93B3B" stroke="#333238" stroke-width="1.5"/>
+        `;
       }
 
-      function shakeArena() {
-        if (reducedMotion()) return;
-        const root = $("arena-root");
-        root.classList.remove("shaking");
-        void root.offsetWidth;
-        root.classList.add("shaking");
+      // ---- Large file / folder loader (up to 20 MB in browser, max 20k chars per fight) ----
+      function shouldSkip(rel) {
+        const clean = rel.replace(/\\/g, "/");
+        return SKIP_DIRS.test(clean) || SKIP_FILES.test(clean) || BINARY_EXT.test(clean);
       }
 
-      function triggerDmg(target, dmg) {
-        if (dmg <= 0) return;
-        const pop = $(target === "boss" ? "boss-pop" : "player-pop");
-        pop.textContent = `-${dmg}`;
-        pop.classList.remove("show");
-        void pop.offsetWidth;
-        pop.classList.add("show");
-        shakeArena();
-        flash(target === "boss" ? "mint" : "damage");
-      }
-
-      function showSplash(html, ms = 680) {
-        return new Promise((resolve) => {
-          if (reducedMotion()) {
-            resolve();
-            return;
+      function splitAtFunctions(fileName, content) {
+        const lines = content.split(/\r?\n/);
+        const sections = [];
+        let buf = [], bufLen = 0, secStart = 1;
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i];
+          const addLen = line.length + 1;
+          const isFunc = FUNC_BOUNDARY.test(line);
+          if (buf.length > 0 && ((bufLen + addLen > MAX_SECTION_CHARS) || (isFunc && bufLen >= 4000))) {
+            sections.push({ file: fileName, startLine: secStart, endLine: i, text: buf.join("\n").slice(0, MAX_SECTION_CHARS) });
+            buf = []; bufLen = 0; secStart = i + 1;
           }
-          const el = $("splash-overlay");
-          el.innerHTML = html;
-          el.hidden = false;
-          setTimeout(() => {
-            el.hidden = true;
-            el.innerHTML = "";
-            resolve();
-          }, ms);
-        });
+          buf.push(line); bufLen += addLen;
+        }
+        if (buf.length > 0 && buf.join("\n").trim().length > 0) {
+          sections.push({ file: fileName, startLine: secStart, endLine: lines.length, text: buf.join("\n").slice(0, MAX_SECTION_CHARS) });
+        }
+        return sections;
       }
 
-      function countUp(el, target, ms = 650) {
-        if (reducedMotion() || target === 0) {
-          el.textContent = String(target);
+      async function ingestFiles(filesObj) {
+        const files = Array.from(filesObj || []);
+        if (files.length === 0) return;
+        const names = [], sections = [];
+        let readme = "", skipped = 0, totalBytes = 0;
+        for (const f of files) {
+          const rel = (f.webkitRelativePath || f.name).replace(/\\/g, "/");
+          totalBytes += f.size;
+          if (totalBytes > MAX_UPLOAD_BYTES || shouldSkip(rel)) { skipped++; continue; }
+          try {
+            const text = await f.text();
+            if (text.includes("\u0000")) { skipped++; continue; }
+            names.push(rel);
+            if (/(^|\/)readme\.md$/i.test(rel) && !readme) { readme = text.slice(0, 1800); continue; }
+            if (text.trim().length >= 40) sections.push(...splitAtFunctions(rel, text));
+          } catch { skipped++; }
+        }
+        if (sections.length === 0) {
+          showStatus("No readable code sections (40+ chars) found.", true);
           return;
         }
-        const start = performance.now();
-        const step = (now) => {
-          const p = Math.min(1, (now - start) / ms);
-          el.textContent = String(Math.round(target * p));
-          if (p < 1) requestAnimationFrame(step);
-        };
-        requestAnimationFrame(step);
+        state.fileList = names;
+        state.sections = sections;
+        state.summary = (`Files (${names.length}): ${names.slice(0, 40).join(", ")}` + (readme ? `\n\nREADME:\n${readme}` : "")).slice(0, MAX_SUMMARY_CHARS);
+
+        const meta = $("project-meta");
+        meta.textContent = `Loaded ${names.length} file(s), ${sections.length} section(s)` + (skipped ? ` · skipped ${skipped}` : "");
+        meta.hidden = false;
+
+        const sel = $("section-select");
+        sel.innerHTML = "";
+        sections.forEach((s, i) => {
+          const o = document.createElement("option");
+          o.value = String(i);
+          o.textContent = `${s.file} · lines ${s.startLine}–${s.endLine} (${s.text.length} chars)`;
+          sel.appendChild(o);
+        });
+        sel.hidden = false;
+        sel.value = "0";
+        applySelectedSection(0);
+        showStatus("");
       }
 
-      // ---- Screen & HUD ----
+      function applySelectedSection(idx) {
+        const s = state.sections[idx];
+        if (!s) return;
+        state.activeSecIdx = idx;
+        $("code").value = s.text;
+        $("code-count").textContent = `${s.text.length} / ${MAX_FIGHT_CHARS} chars`;
+      }
+
+      function activeSection() {
+        if (state.sections[state.activeSecIdx]) return state.sections[state.activeSecIdx];
+        const raw = $("code").value.slice(0, MAX_FIGHT_CHARS);
+        return { file: "pasted code", startLine: 1, endLine: raw.split(/\r?\n/).length, text: raw.slice(0, MAX_SECTION_CHARS) };
+      }
+
+      // ---- UI Helpers ----
       function showScreen(id) {
-        ["screen-title", "screen-load", "screen-fight", "screen-result"].forEach((s) => {
-          $(s).hidden = s !== id;
-        });
+        ["screen-title", "screen-load", "screen-fight", "screen-result"].forEach((s) => ($(s).hidden = s !== id));
         window.scrollTo({ top: 0, behavior: "auto" });
       }
 
-      function showStatus(text, isError = false, retryFn = null) {
+      function showStatus(msg, isError = false, retryFn = null) {
         const bar = $("status-bar");
-        if (!text) {
-          bar.hidden = true;
-          state.retryAction = null;
-          return;
-        }
-        $("status-text").textContent = text;
+        if (!msg) { bar.hidden = true; state.retryFn = null; return; }
+        $("status-text").textContent = msg;
         bar.classList.toggle("is-error", isError);
-        state.retryAction = retryFn;
+        state.retryFn = retryFn;
         $("btn-retry").hidden = !retryFn;
         bar.hidden = false;
       }
 
       function setBusy(b) {
         state.busy = b;
-        ["btn-begin", "btn-answer", "btn-idk", "btn-retry"].forEach((id) => {
-          if ($(id)) $(id).disabled = b;
-        });
-        document.querySelectorAll(".line-target").forEach((el) => {
-          if (state.sabPhase === "pick") el.disabled = b;
-        });
+        ["btn-begin", "btn-submit", "btn-idk", "btn-retry"].forEach((id) => { if ($(id)) $(id).disabled = b; });
       }
 
-      function applyCombo(baseDmg) {
-        if (baseDmg <= 0 || !state.comboArmed) return { dmg: baseDmg, boosted: false };
-        state.comboArmed = false;
-        return { dmg: Math.round(baseDmg * 1.5), boosted: true };
-      }
-
-      function updateStreak(good) {
-        if (good) {
-          state.streak += 1;
-          if (state.streak > state.bestStreak) state.bestStreak = state.streak;
-          if (state.streak >= 3 && !state.comboArmed) {
-            state.comboArmed = true;
-            sfx("combo");
-          }
-        } else {
-          state.streak = 0;
-          state.comboArmed = false;
-        }
+      function renderAvatars() {
+        $("student-svg").innerHTML = studentSvg(state.studentMood);
+        $("boss-svg").innerHTML = examinerSvg(state.bossMood);
       }
 
       function renderHud() {
-        $("player-hp-text").textContent = String(state.playerHp);
-        $("boss-hp-text").textContent = String(state.bossHp);
-        $("player-hp-fill").style.width = `${state.playerHp}%`;
-        $("boss-hp-fill").style.width = `${state.bossHp}%`;
-        $("player-hp-trail").style.width = `${state.playerHp}%`;
-        $("boss-hp-trail").style.width = `${state.bossHp}%`;
+        $("player-hp-txt").textContent = `${state.playerHp} / ${MAX_HP}`;
+        $("boss-hp-txt").textContent = `${state.bossHp} / ${MAX_HP}`;
+        $("player-hp-fill").style.width = `${(state.playerHp / MAX_HP) * 100}%`;
+        $("boss-hp-fill").style.width = `${(state.bossHp / MAX_HP) * 100}%`;
         $("player-hp-bar").setAttribute("aria-valuenow", String(state.playerHp));
         $("boss-hp-bar").setAttribute("aria-valuenow", String(state.bossHp));
+        $("coins-val").textContent = String(state.coins);
+        $("stars-val").textContent = String(state.stars);
+        const sc = $("streak-chip");
+        sc.hidden = state.streak < 2;
+        $("streak-val").textContent = String(state.streak);
+        const r = ROUNDS[state.roundIdx] || ROUNDS[0];
+        $("round-pill").textContent = `${r.name} ${Math.min(state.inRoundIdx + 1, r.count)}/${r.count}`;
+        $("overall-progress").textContent = `Question ${Math.min(state.overallNum, TOTAL_Q)} of ${TOTAL_Q}`;
+        renderAvatars();
+      }
 
-        if (state.bossHp <= 0) state.mood = "defeated";
-        $("boss-svg").innerHTML = examinerSvg(state.mood);
+      let bannerTimer = null;
+      function showBanner(title, sub) {
+        return new Promise((resolve) => {
+          if (reducedMotion()) { resolve(); return; }
+          const ov = $("banner-overlay");
+          $("banner-title").textContent = title;
+          $("banner-sub").textContent = sub;
+          ov.hidden = false;
+          const done = () => {
+            if (bannerTimer) { clearTimeout(bannerTimer); bannerTimer = null; }
+            ov.hidden = true;
+            ov.onclick = null;
+            resolve();
+          };
+          ov.onclick = done;
+          bannerTimer = setTimeout(done, 680);
+        });
+      }
 
-        const mTag = $("boss-mood-tag");
-        mTag.textContent = state.mood.toUpperCase();
-        mTag.className = `tag-sharp mood-${state.mood}`;
-
-        const tTag = $("turn-mode-tag");
-        const rt = state.roundType || "code";
-        tTag.textContent = `R${state.turn} · ${ROUND_NAMES[rt] || "CODE"}`;
-        tTag.className = `tag-sharp ${rt === "sabotage" ? "mood-angry" : "mood-calm"}`;
-
-        const cTag = $("combo-tag");
-        if (state.comboArmed) {
-          cTag.textContent = "COMBO 1.5X READY";
-          cTag.className = "tag-sharp combo-armed";
-        } else {
-          cTag.textContent = `STREAK ${state.streak}/3`;
-          cTag.className = "tag-sharp";
+      function animateHit(kind, dmg, bonusCoins = 0) {
+        if (reducedMotion()) return;
+        if (kind === "correct") {
+          const sw = $("student-wrap"), bw = $("boss-wrap"), plane = $("proj-plane"), bd = $("boss-dmg"), cf = $("coin-fly");
+          sw.classList.remove("do-jump"); bw.classList.remove("do-tilt"); plane.classList.remove("fly-plane"); bd.classList.remove("show"); cf.classList.remove("show");
+          void sw.offsetWidth;
+          sw.classList.add("do-jump"); plane.classList.add("fly-plane"); bw.classList.add("do-tilt");
+          bd.textContent = `-${dmg}`; bd.classList.add("show");
+          cf.textContent = bonusCoins ? `+${10 + bonusCoins} coins` : "+10 coins";
+          cf.classList.add("show");
+        } else if (kind === "wrong") {
+          const sw = $("student-wrap"), ball = $("proj-ball"), pd = $("player-dmg");
+          sw.classList.remove("do-wobble"); ball.classList.remove("fly-ball"); pd.classList.remove("show");
+          void sw.offsetWidth;
+          sw.classList.add("do-wobble"); ball.classList.add("fly-ball");
+          pd.textContent = `-${dmg}`; pd.classList.add("show");
         }
-
-        $("turn-label").textContent = `T${state.turn}/${TOTAL_TURNS}`;
-        const pips = $("turn-pips");
-        pips.innerHTML = "";
-        for (let i = 1; i <= TOTAL_TURNS; i++) {
-          const p = document.createElement("span");
-          p.className = "pip";
-          if (i - 1 < state.turnResults.length) p.classList.add(state.turnResults[i - 1]);
-          else if (i === state.turn) p.classList.add("current");
-          pips.appendChild(p);
-        }
       }
 
-      function showFeedback(score, text, extraNote = "") {
-        const fb = $("fb");
-        const good = score >= 2;
-        const label = score === 3 ? "✓ CRITICAL" : score === 2 ? "✓ SOLID HIT" : score === 1 ? "✕ WEAK" : "✕ MISS";
-        fb.className = `fb-strip ${good ? "good" : "weak"}`;
-        fb.replaceChildren();
-        const chip = document.createElement("span");
-        chip.className = `score-chip ${good ? "good" : "weak"}`;
-        chip.textContent = `${score}/3 ${label}`;
-        fb.appendChild(chip);
-        fb.appendChild(document.createTextNode(text + (extraNote ? ` ${extraNote}` : "")));
-        fb.hidden = false;
-      }
-
-      function showSimpleFeedback(good, tag, text) {
-        const fb = $("fb");
-        fb.className = `fb-strip ${good ? "good" : "weak"}`;
-        fb.replaceChildren();
-        const chip = document.createElement("span");
-        chip.className = `score-chip ${good ? "good" : "weak"}`;
-        chip.textContent = tag;
-        fb.appendChild(chip);
-        fb.appendChild(document.createTextNode(text));
-        fb.hidden = false;
-      }
-
-      // ---- API Calls (exact existing contract) ----
-      async function apiPost(payload) {
+      async function apiPost(body) {
         const r = await fetch("/api/game", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
+          body: JSON.stringify(body)
         });
         const d = await r.json().catch(() => ({ message: "Invalid server response." }));
         if (!r.ok) throw new Error(d.message || "Request failed.");
         return d;
       }
 
+      // ---- Game Flow ----
       async function startFight() {
         const raw = $("code").value;
         if (raw.trim().length < 40) {
-          showStatus("Paste at least 40 characters of code, or pick a file/folder.", true);
+          showStatus("Load a project or paste at least 40 characters of code.", true);
           $("code").focus();
           return;
         }
-        state.code = raw.slice(0, MAX_SECTION_CHARS);
-        state.lines = state.code.split(/\r?\n/);
-        if (state.fileList.length === 0) state.fileList = [state.activeFile];
-        if (!state.summary) state.summary = `Files: ${state.fileList.join(", ")}`;
-        state.turn = 0;
-        state.roundType = "code";
-        state.playerHp = 100;
-        state.bossHp = 100;
+        state.playerHp = MAX_HP;
+        state.bossHp = MAX_HP;
+        state.coins = 0;
+        state.stars = 0;
         state.streak = 0;
-        state.bestStreak = 0;
-        state.comboArmed = false;
-        state.followUpUsed = false;
-        state.inFollowUp = false;
-        state.mood = "calm";
+        state.badges = [];
+        state.roundIdx = 0;
+        state.inRoundIdx = 0;
+        state.overallNum = 0;
+        state.roundQueue = [];
+        state.roundCorrect = 0;
         state.asked = [];
         state.usedSabLines = [];
-        state.currentQuestion = "";
-        state.currentQuote = "";
-        state.currentFile = state.activeFile;
-        state.currentSabotage = null;
-        state.turnResults = [];
         state.weakItems = [];
-        $("fb").hidden = true;
+        state.studentMood = "idle";
+        state.bossMood = "idle";
+        if (state.fileList.length === 0) state.fileList = ["pasted code"];
+        if (!state.summary) state.summary = `Files: ${state.fileList.join(", ")}`;
+        $("fb-box").hidden = true;
         showStatus("");
-        sfx("tap");
-
-        await showSplash(
-          `<div class="vs-row"><span class="vs-name you">YOU</span><span class="vs-word">VS</span><span class="vs-name boss">THE EXAMINER</span></div>`,
-          780
-        );
         showScreen("screen-fight");
-        advanceToNextTurn();
+        renderHud();
+        await startRound(0);
       }
 
-      async function advanceToNextTurn() {
-        if (state.playerHp <= 0 || state.bossHp <= 0 || state.turn >= TOTAL_TURNS) {
-          await showResultWithZoom();
+      async function startRound(rIdx) {
+        if (rIdx >= ROUNDS.length || state.playerHp <= 0 || state.bossHp <= 0) {
+          showResult();
           return;
         }
-        state.turn += 1;
-        state.inFollowUp = false;
-        state.roundType = ROUND_ORDER[state.turn - 1];
-        renderHud();
+        state.roundIdx = rIdx;
+        state.inRoundIdx = 0;
+        state.roundCorrect = 0;
+        state.roundQueue = [];
+        const r = ROUNDS[rIdx];
+        await showBanner(`Round ${rIdx + 1}: ${r.name}`, r.sub);
 
-        const rName = ROUND_NAMES[state.roundType];
-        if (state.roundType === "sabotage") {
-          flash("sabotage");
-          sfx("sabotage");
-          await showSplash(`<div class="round-banner-text sabotage">ROUND ${state.turn} · ${rName}!</div>`, 620);
-          await loadSabotageTurn();
+        if (r.type === "sabotage") {
+          await loadSabotage();
         } else {
-          await showSplash(`<div class="round-banner-text">ROUND ${state.turn} · ${rName}</div>`, 460);
-          await loadQuestionTurn();
+          await loadRoundBatch(r);
         }
       }
 
-      async function loadQuestionTurn() {
+      async function loadRoundBatch(r) {
         $("question-panel").hidden = true;
         $("sabotage-panel").hidden = true;
         $("answer-panel").hidden = true;
         setBusy(true);
-        showStatus(`The Examiner is preparing Round ${state.turn} (${ROUND_NAMES[state.roundType]})…`, false);
+        state.bossMood = "thinking";
+        renderAvatars();
+        showStatus(`The Examiner is preparing ${r.name} questions…`, false);
         try {
+          const sec = activeSection();
           const d = await apiPost({
-            mode: "question",
-            roundType: state.roundType,
-            code: state.code,
+            mode: "batch",
+            roundType: r.type,
+            count: r.count,
+            code: sec.text,
             summary: state.summary,
             fileList: state.fileList,
-            file: state.activeFile,
-            startLine: state.startLine,
-            question: "",
-            answer: "",
-            asked: state.asked,
-            askNext: true
+            file: sec.file,
+            startLine: sec.startLine,
+            asked: state.asked
           });
           showStatus("");
-          state.currentQuestion = d.next_question;
-          state.currentQuote = d.quote || "";
-          state.currentFile = d.file || state.activeFile;
-          state.asked.push(state.currentQuestion);
-          speak(d.boss_line || "Let's see if you really understand this.");
-
-          const chip = $("active-file-chip");
-          chip.textContent = `${state.currentFile} · lines ${state.startLine}–${state.startLine + state.lines.length - 1}`;
-          chip.hidden = false;
-
-          $("q-text").textContent = `R${state.turn} (${ROUND_NAMES[state.roundType]}). ${state.currentQuestion}`;
-          $("quote").textContent = state.currentQuote;
-          $("quote-wrap").hidden = !state.currentQuote;
-          $("ans").value = "";
-          $("question-panel").hidden = false;
-          $("answer-panel").hidden = false;
-          renderHud();
-          $("ans").focus();
+          state.roundQueue = d.questions || [];
+          state.roundQueue.forEach((q) => state.asked.push(q.question));
+          showNextBatchQuestion();
         } catch (e) {
-          showStatus(e.message, true, loadQuestionTurn);
+          showStatus(e.message, true, () => loadRoundBatch(r));
         } finally {
           setBusy(false);
         }
       }
 
-      async function loadSabotageTurn() {
+      function showNextBatchQuestion() {
+        const r = ROUNDS[state.roundIdx];
+        if (state.inRoundIdx >= state.roundQueue.length || state.inRoundIdx >= r.count) {
+          if (state.roundCorrect === r.count) state.badges.push(r.badge);
+          startRound(state.roundIdx + 1);
+          return;
+        }
+        state.overallNum += 1;
+        state.currentQ = state.roundQueue[state.inRoundIdx];
+        state.studentMood = "thinking";
+        state.bossMood = "idle";
+        $("file-chip").textContent = state.currentQ.file || activeSection().file;
+        $("file-chip").hidden = false;
+        $("q-text").textContent = state.currentQ.question;
+        $("quote").textContent = state.currentQ.quote || "";
+        $("quote").hidden = !state.currentQ.quote;
+        $("ans").value = "";
+        $("question-panel").hidden = false;
+        $("sabotage-panel").hidden = true;
+        $("answer-panel").hidden = false;
+        $("boss-line").textContent = "Explain it clearly in your own words.";
+        renderHud();
+        $("ans").focus();
+      }
+
+      async function loadSabotage() {
         $("question-panel").hidden = true;
         $("sabotage-panel").hidden = true;
         $("answer-panel").hidden = true;
         $("sab-diff").hidden = true;
         state.sabPhase = "pick";
         setBusy(true);
-        showStatus("The Examiner is tampering with one line…", false);
+        showStatus("The Examiner is breaking one line on screen…", false);
         try {
+          const sec = activeSection();
           const d = await apiPost({
             mode: "sabotage",
-            code: state.code,
-            file: state.activeFile,
-            startLine: state.startLine,
+            code: sec.text,
+            file: sec.file,
+            startLine: sec.startLine,
             usedLines: state.usedSabLines
           });
           showStatus("");
-          state.currentSabotage = d;
+          state.overallNum += 1;
+          state.currentSab = d;
           state.usedSabLines.push(d.line);
-          state.mood = "doubtful";
-          speak("I broke one line on screen. Tap it before it breaks your demo.");
-          const sChip = $("sab-file-chip");
-          sChip.textContent = `${d.file || state.activeFile} · lines ${state.startLine}–${state.startLine + state.lines.length - 1} (real file unchanged)`;
-          sChip.hidden = false;
-          renderSabotageLines();
-          $("sab-heading").textContent = "SABOTAGE: TAP THE BROKEN LINE";
+          state.bossMood = "thinking";
+          state.studentMood = "thinking";
+          $("sab-file-chip").textContent = `${d.file} · lines ${sec.startLine}–${sec.endLine} (real file unchanged)`;
+          $("sab-file-chip").hidden = false;
+          $("sab-head").textContent = "Tap the line The Examiner broke";
+          $("boss-line").textContent = "One line has a subtle bug. Spot it!";
+          renderSabotageLines(sec);
           $("sabotage-panel").hidden = false;
           renderHud();
         } catch (e) {
-          showStatus(e.message, true, loadSabotageTurn);
+          showStatus(e.message, true, loadSabotage);
         } finally {
           setBusy(false);
         }
       }
 
-      function renderSabotageLines() {
+      function renderSabotageLines(sec) {
         const box = $("sab-lines");
         box.innerHTML = "";
-        const sab = state.currentSabotage;
-        state.lines.forEach((lineText, idx) => {
-          const num = state.startLine + idx;
+        const lines = sec.text.split(/\r?\n/);
+        lines.forEach((txt, idx) => {
+          const num = sec.startLine + idx;
           const btn = document.createElement("button");
           btn.type = "button";
-          btn.className = "line-target";
+          btn.className = "line-btn";
           btn.dataset.line = String(num);
-          const shown = num === sab.line ? sab.broken : lineText;
           btn.innerHTML = `<span class="ln">${num}</span><span class="lc"></span>`;
-          btn.querySelector(".lc").textContent = shown;
+          btn.querySelector(".lc").textContent = num === state.currentSab.line ? state.currentSab.broken : txt;
           btn.addEventListener("click", () => pickSabotageLine(num));
           box.appendChild(btn);
         });
       }
 
-      function pickSabotageLine(pickedNum) {
+      function pickSabotageLine(picked) {
         if (state.sabPhase !== "pick" || state.busy) return;
-        const sab = state.currentSabotage;
-        state.sabPhase = "explain";
-
-        document.querySelectorAll(".line-target").forEach((el) => {
+        const sab = state.currentSab;
+        document.querySelectorAll(".line-btn").forEach((el) => {
           el.disabled = true;
           const ln = Number(el.dataset.line);
-          if (ln === sab.line) el.classList.add("hit-right");
-          else if (ln === pickedNum && pickedNum !== sab.line) el.classList.add("hit-wrong");
+          if (ln === sab.line) el.classList.add("right");
+          else if (ln === picked && picked !== sab.line) el.classList.add("wrong");
         });
-
-        if (pickedNum === sab.line) {
-          const { dmg, boosted } = applyCombo(SABOTAGE_DMG);
-          state.bossHp = Math.max(0, state.bossHp - dmg);
-          state.mood = state.bossHp <= 0 ? "defeated" : "angry";
-          speak(boosted ? "Combo catch! Now explain why it breaks." : "Sharp eyes. Now explain why it breaks.");
-          triggerDmg("boss", dmg);
-          sfx("bossHit");
-          showSimpleFeedback(true, `CAUGHT -${dmg} HP`, boosted ? "1.5× combo hit! Explain why that line breaks." : "Explain why that line breaks.");
-        } else {
-          state.playerHp = Math.max(0, state.playerHp - SABOTAGE_DMG);
-          state.mood = "doubtful";
-          speak(`Missed it. Line ${sab.line} was the bug. Explain why it breaks.`);
-          triggerDmg("player", SABOTAGE_DMG);
-          sfx("playerHit");
-          showSimpleFeedback(false, `WRONG LINE -${SABOTAGE_DMG} HP`, `I broke line ${sab.line}. Explain why it breaks.`);
-          state.weakItems.push({
-            title: `Missed sabotage on line ${sab.line}`,
-            code: sab.original,
-            answer: sab.why
-          });
-        }
-
-        $("sab-orig").textContent = `ORIG L${sab.line}: ${sab.original}`;
-        $("sab-brok").textContent = `BUG  L${sab.line}: ${sab.broken}`;
+        $("sab-orig").textContent = `Original L${sab.line}: ${sab.original}`;
+        $("sab-brok").textContent = `Broken   L${sab.line}: ${sab.broken}`;
         $("sab-diff").hidden = false;
-        renderHud();
 
-        if (state.playerHp <= 0 || state.bossHp <= 0) {
-          setTimeout(showResultWithZoom, 700);
+        if (picked !== sab.line) {
+          // Wrong line = score 0 immediately
+          applyScore(0, `Line ${sab.line} was the broken one.`, sab.why, "", `Nice try — look closely at line ${sab.line}.`, `${sab.file} L${sab.line}: ${sab.original}`, `Sabotage line ${sab.line}`);
+          advanceAfterAnswer();
           return;
         }
 
-        state.currentQuestion = `Why does changing line ${sab.line} from "${sab.original.trim()}" to "${sab.broken.trim()}" break the code?`;
-        $("sab-heading").textContent = "NOW EXPLAIN WHY IT BREAKS";
+        // Right line = 1 point locked in, now explain for up to 2 more points
+        state.sabPhase = "explain";
+        state.studentMood = "happy";
+        $("boss-line").textContent = "Nice catch! Now explain why that change breaks the code (up to 2 bonus points).";
+        $("sab-head").textContent = "Explain why that broken line hurts your code";
         $("ans").value = "";
         $("answer-panel").hidden = false;
+        renderAvatars();
         $("ans").focus();
       }
 
-      async function submitAnswer(answerText) {
+      async function submitAnswer(text) {
         if (state.busy) return;
-        const clean = answerText.trim();
+        const clean = text.trim();
         if (!clean) {
-          showStatus("Type an answer, or choose I don't know.", true);
+          showStatus("Type an answer, or choose I don’t know.", true);
           $("ans").focus();
           return;
         }
-
         setBusy(true);
-        showStatus("The Examiner is judging your strike…", false);
+        showStatus("The Examiner is grading…", false);
+        const r = ROUNDS[state.roundIdx];
+        const isSab = r.type === "sabotage";
+
         try {
-          // Send only the relevant lines when judging to save tokens & speed up response
-          const relevant = state.roundType === "sabotage" && state.currentSabotage
-            ? `Line ${state.currentSabotage.line} original: ${state.currentSabotage.original}\nLine ${state.currentSabotage.line} broken: ${state.currentSabotage.broken}`
-            : (state.currentQuote || state.code.slice(0, 1500));
+          const relevant = isSab
+            ? `Line ${state.currentSab.line} original: ${state.currentSab.original}\nBroken: ${state.currentSab.broken}`
+            : (state.currentQ.quote || activeSection().text.slice(0, 1400));
+          const qText = isSab
+            ? `Why does changing line ${state.currentSab.line} break the code?`
+            : state.currentQ.question;
 
           const d = await apiPost({
-            mode: "question",
-            roundType: state.roundType,
-            relevantLines: relevant,
+            mode: "judge",
+            roundType: r.type,
+            activeFile: isSab ? state.currentSab.file : state.currentQ.file,
             summary: state.summary,
-            fileList: state.fileList,
-            file: state.currentFile || state.activeFile,
-            question: state.currentQuestion,
+            relevantLines: relevant,
+            question: qText,
             answer: clean,
-            asked: state.asked,
-            askNext: false,
-            allowFollowUp: !state.followUpUsed && !state.inFollowUp
+            maxScore: isSab ? 2 : 3
           });
           showStatus("");
 
-          // One vague-answer "why?" follow-up per fight
-          if (d.needs_followup && d.followup && !state.followUpUsed && !state.inFollowUp) {
-            state.followUpUsed = true;
-            state.inFollowUp = true;
-            state.currentQuestion = d.followup;
-            state.mood = "doubtful";
-            speak("Hold on—dig one level deeper.");
-            showSimpleFeedback(false, "FOLLOW-UP", d.feedback || "Be a little more specific.");
-            $("q-text").textContent = `FOLLOW-UP: ${d.followup}`;
-            $("question-panel").hidden = false;
-            $("ans").value = "";
-            $("ans").focus();
-            renderHud();
-            return;
-          }
-
-          const score = d.score;
-          const good = score >= 2;
-          state.turnResults.push(good ? "good" : "weak");
-
-          let extraNote = "";
-          if (good) {
-            const { dmg, boosted } = applyCombo(BOSS_DMG[score]);
-            state.bossHp = Math.max(0, state.bossHp - dmg);
-            updateStreak(true);
-            state.mood = state.bossHp <= 0 ? "defeated" : score === 3 ? "angry" : "calm";
-            speak(d.boss_line || (score === 3 ? "Direct hit. You know your code." : "Fair point. Keep it up."));
-            triggerDmg("boss", dmg);
-            sfx("bossHit");
-            if (boosted) extraNote = `(1.5× COMBO: -${dmg} HP)`;
-            else if (state.comboArmed) extraNote = "(COMBO READY: next hit 1.5×)";
-          } else {
-            const pDmg = PLAYER_DMG[score];
-            state.playerHp = Math.max(0, state.playerHp - pDmg);
-            updateStreak(false);
-            state.mood = score === 0 ? "angry" : "doubtful";
-            speak(d.boss_line || (score === 0 ? "That sounded like a guess." : "Close, but not the real reason."));
-            triggerDmg("player", pDmg);
-            sfx("playerHit");
-            state.weakItems.push({
-              title: `[${ROUND_NAMES[state.roundType]}] ${state.currentQuestion}`,
-              code: state.currentQuote || (state.currentSabotage ? `${state.currentFile || state.activeFile} L${state.currentSabotage.line}: ${state.currentSabotage.original}` : ""),
-              answer: d.model_answer || "Review this line and trace what it does."
-            });
-          }
-
-          showFeedback(score, d.feedback || "", extraNote);
-          renderHud();
-          setTimeout(advanceToNextTurn, 850);
+          const finalScore = isSab ? Math.min(3, 1 + d.score) : d.score;
+          const codeRef = isSab ? `${state.currentSab.file} L${state.currentSab.line}: ${state.currentSab.original}` : (state.currentQ.quote || "");
+          applyScore(finalScore, d.feedback, d.model_answer, d.hint, d.boss_line, codeRef, qText);
+          advanceAfterAnswer();
         } catch (e) {
           showStatus(e.message, true, () => submitAnswer(clean));
         } finally {
@@ -1995,113 +1453,157 @@
         }
       }
 
-      function computeRank() {
-        const diff = state.playerHp - state.bossHp;
-        if (state.playerHp <= 0 && state.bossHp > 0) return { rank: "F", outcome: "lose", title: "FAILED", sub: "The Examiner knocked you out. Study the lines below." };
-        if (state.bossHp <= 0 || diff >= 40) return { rank: "S", outcome: "win", title: "PASSED", sub: "Total knockout. You own this code." };
-        if (diff >= 20) return { rank: "A", outcome: "win", title: "PASSED", sub: "Clean defense with health to spare." };
-        if (diff > 0) return { rank: "B", outcome: "win", title: "PASSED", sub: "Higher HP wins. Tighten the weak spots below." };
-        if (diff === 0) return { rank: "C", outcome: "draw", title: "PASSED", sub: "Dead heat at the bell. One stronger answer takes it." };
-        return { rank: "C", outcome: "lose", title: "FAILED", sub: "Outscored by The Examiner. Review and rematch." };
+      function applyScore(score, feedback, modelAns, hint, bossLine, codeRef, topic) {
+        const bDmg = BOSS_DMG[score];
+        const pDmg = PLAYER_DMG[score];
+        state.bossHp = Math.max(0, state.bossHp - bDmg);
+        state.playerHp = Math.max(0, state.playerHp - pDmg);
+
+        const fb = $("fb-box");
+        fb.hidden = false;
+
+        if (score >= 2) {
+          state.roundCorrect += 1;
+          state.coins += 10;
+          state.stars += 1;
+          state.streak += 1;
+          let bonus = 0;
+          if (state.streak > 0 && state.streak % 3 === 0) {
+            bonus = 15;
+            state.coins += 15;
+            sfx("streak");
+          } else {
+            sfx("good");
+          }
+          state.studentMood = "happy";
+          state.bossMood = "oops";
+          animateHit("correct", bDmg, bonus);
+          fb.className = "fb-box correct";
+          fb.innerHTML = `<div class="fb-head">✓ Correct (${score}/3) · Boss -${bDmg} HP${bonus ? " · Streak +15 coins!" : ""}</div><div></div>`;
+          fb.lastChild.textContent = feedback || "Great explanation.";
+          $("boss-line").textContent = bossLine || "Nice catch!";
+        } else if (score === 1) {
+          state.streak = 0;
+          sfx("partial");
+          state.studentMood = "thinking";
+          state.bossMood = "thinking";
+          fb.className = "fb-box partial";
+          fb.innerHTML = `<div class="fb-head">~ Partial (1/3) · Boss -${bDmg} · You -${pDmg} HP</div><div></div>`;
+          fb.lastChild.textContent = hint ? `${feedback} Hint: ${hint}` : (feedback || "Close — add one more detail.");
+          $("boss-line").textContent = bossLine || "Close. Think about the missing step.";
+          state.weakItems.push({ topic, code: codeRef, answer: modelAns || hint || "Review this part of your project." });
+        } else {
+          state.streak = 0;
+          sfx("bad");
+          state.studentMood = "oops";
+          state.bossMood = "happy";
+          animateHit("wrong", pDmg);
+          fb.className = "fb-box wrong";
+          fb.innerHTML = `<div class="fb-head">✕ Wrong (0/3) · You -${pDmg} HP</div><div></div>`;
+          fb.lastChild.textContent = modelAns ? `${feedback} Right idea: ${modelAns}` : (feedback || "Keep going — you’ve got the next one.");
+          $("boss-line").textContent = bossLine || "Good try — let's check the right idea and move on.";
+          state.weakItems.push({ topic, code: codeRef, answer: modelAns || "Review this part of your project." });
+        }
+        renderHud();
       }
 
-      async function showResultWithZoom() {
-        const res = computeRank();
-        const isPass = res.outcome !== "lose";
-        sfx(isPass ? "win" : "lose");
-        await showSplash(
-          `<div class="verdict-zoom ${isPass ? "pass" : "fail"}">${res.title}</div>`,
-          1150
-        );
+      function advanceAfterAnswer() {
+        state.inRoundIdx += 1;
+        if (state.playerHp <= 0 || state.bossHp <= 0) {
+          setTimeout(showResult, 850);
+          return;
+        }
+        const r = ROUNDS[state.roundIdx];
+        setTimeout(() => {
+          if (r.type === "sabotage") {
+            if (state.inRoundIdx >= r.count) {
+              if (state.roundCorrect === r.count) state.badges.push(r.badge);
+              startRound(state.roundIdx + 1);
+            } else {
+              loadSabotage();
+            }
+          } else {
+            showNextBatchQuestion();
+          }
+        }, 850);
+      }
 
-        state.mood = res.outcome === "win" ? "defeated" : res.outcome === "draw" ? "doubtful" : "angry";
-        $("end-boss-svg").innerHTML = examinerSvg(state.mood);
-        $("result-banner").className = `result-banner ${res.outcome}`;
-        $("rank-letter").textContent = res.rank;
-        $("rank-letter").className = `rank-letter ${res.outcome}`;
-        $("res-title").textContent = res.title;
-        $("res-sub").textContent = res.sub;
+      function showResult() {
+        const diff = state.playerHp - state.bossHp;
+        let rank = "B", title = "You won!", sub = "Higher health wins after 15 questions.", lose = false;
+        if (diff >= 50) { rank = "S"; title = "Brilliant defense!"; }
+        else if (diff >= 20) { rank = "A"; title = "Strong win!"; }
+        else if (diff === 0) { rank = "C"; title = "Close draw!"; }
+        else if (diff < 0) { rank = diff <= -40 ? "F" : "C"; title = "The Examiner won this round"; sub = "Revise the weak spots below and try again."; lose = true; }
+
+        $("rank-circle").textContent = rank;
+        $("rank-circle").className = `rank-circle ${lose ? "lose" : ""}`;
+        $("res-title").textContent = title;
+        $("res-sub").textContent = sub;
+        $("stat-player").textContent = String(state.playerHp);
+        $("stat-boss").textContent = String(state.bossHp);
+        $("stat-coins").textContent = String(state.coins);
+        $("stat-stars").textContent = String(state.stars);
+
+        const bRow = $("badges-row");
+        bRow.innerHTML = "";
+        if (state.badges.length === 0) {
+          bRow.innerHTML = `<span class="pill">No round badges yet — aim for a perfect round!</span>`;
+        } else {
+          state.badges.forEach((b) => {
+            const sp = document.createElement("span");
+            sp.className = "badge-chip";
+            sp.textContent = `★ ${b}`;
+            bRow.appendChild(sp);
+          });
+        }
 
         const list = $("revise-list");
         list.innerHTML = "";
         if (state.weakItems.length === 0) {
           const li = document.createElement("li");
           li.className = "revise-item clean";
-          li.textContent = "Zero weak topics this fight — flawless run.";
+          li.textContent = "Clean sweep — no weak topics this fight!";
           list.appendChild(li);
         } else {
-          state.weakItems.forEach((item) => {
+          state.weakItems.forEach((w) => {
             const li = document.createElement("li");
             li.className = "revise-item";
-            const t = document.createElement("div");
-            t.className = "revise-q";
-            t.textContent = item.title;
-            li.appendChild(t);
-            if (item.code) {
-              const c = document.createElement("div");
-              c.className = "revise-code";
-              c.textContent = item.code.trim();
-              li.appendChild(c);
-            }
-            const a = document.createElement("div");
-            a.className = "revise-a";
-            a.textContent = item.answer;
-            li.appendChild(a);
+            const t = document.createElement("div"); t.className = "revise-q"; t.textContent = w.topic; li.appendChild(t);
+            if (w.code) { const c = document.createElement("div"); c.className = "revise-code"; c.textContent = w.code; li.appendChild(c); }
+            const a = document.createElement("div"); a.textContent = w.answer; li.appendChild(a);
             list.appendChild(li);
           });
         }
-
         showStatus("");
         showScreen("screen-result");
-        countUp($("stat-player"), state.playerHp);
-        countUp($("stat-boss"), state.bossHp);
-        countUp($("stat-streak"), state.bestStreak, 450);
       }
 
       // ---- Init & Events ----
-      $("title-examiner-svg").innerHTML = examinerSvg("calm");
+      $("title-student").innerHTML = studentSvg("happy");
+      $("title-examiner").innerHTML = examinerSvg("idle");
 
       $("btn-sound").addEventListener("click", () => {
         state.soundOn = !state.soundOn;
-        const btn = $("btn-sound");
-        btn.setAttribute("aria-pressed", String(state.soundOn));
-        btn.textContent = state.soundOn ? "SOUND ON" : "SOUND OFF";
+        $("btn-sound").setAttribute("aria-pressed", String(state.soundOn));
+        $("btn-sound").textContent = state.soundOn ? "Sound on" : "Sound off";
         if (state.soundOn) sfx("tap");
       });
 
-      $("btn-start-flow").addEventListener("click", () => {
-        sfx("tap");
-        showStatus("");
-        showScreen("screen-load");
-        $("code").focus();
-      });
-
-      $("btn-back-title").addEventListener("click", () => {
-        showStatus("");
-        showScreen("screen-title");
-      });
-
-      $("code").addEventListener("input", () => {
-        $("code-count").textContent = `${$("code").value.length} / ${MAX_SECTION_CHARS}`;
-      });
-
-      $("file").addEventListener("change", (e) => ingestFiles(e.target.files));
+      $("btn-start").addEventListener("click", () => { sfx("tap"); showStatus(""); showScreen("screen-load"); $("code").focus(); });
+      $("btn-back").addEventListener("click", () => { showStatus(""); showScreen("screen-title"); });
       $("folder").addEventListener("change", (e) => ingestFiles(e.target.files));
-      $("section-select").addEventListener("change", (e) => selectSection(Number(e.target.value)));
-
+      $("file").addEventListener("change", (e) => ingestFiles(e.target.files));
+      $("section-select").addEventListener("change", (e) => applySelectedSection(Number(e.target.value)));
+      $("code").addEventListener("input", () => {
+        $("code-count").textContent = `${$("code").value.length} / ${MAX_FIGHT_CHARS} chars`;
+      });
       $("btn-begin").addEventListener("click", startFight);
-      $("btn-answer").addEventListener("click", () => submitAnswer($("ans").value));
+      $("btn-submit").addEventListener("click", () => submitAnswer($("ans").value));
       $("btn-idk").addEventListener("click", () => submitAnswer("I don't know"));
-      $("btn-retry").addEventListener("click", () => {
-        if (state.retryAction) state.retryAction();
-      });
-      $("btn-fight-again").addEventListener("click", startFight);
-      $("btn-new-code").addEventListener("click", () => {
-        showStatus("");
-        showScreen("screen-load");
-        $("code").focus();
-      });
-
+      $("btn-retry").addEventListener("click", () => { if (state.retryFn) state.retryFn(); });
+      $("btn-again").addEventListener("click", startFight);
+      $("btn-new").addEventListener("click", () => { showStatus(""); showScreen("screen-load"); $("code").focus(); });
       $("ans").addEventListener("keydown", (e) => {
         if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && !state.busy) {
           e.preventDefault();
