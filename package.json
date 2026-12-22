@@ -1,0 +1,5 @@
+{
+  "name": "deadline-juggler",
+  "private": true,
+  "scripts": { "start": "node server.js" }
+}

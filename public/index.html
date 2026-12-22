@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Deadline Juggler</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <main class="app-shell">
+    <!-- 1. START SCREEN -->
+    <section id="screen-start" class="screen active" aria-labelledby="start-heading">
+      <div class="window-frame" aria-hidden="true">
+        <div class="window-sky" data-stage="afternoon">
+          <div class="sky-orb" style="top:18px;left:18%;"></div>
+          <div class="window-mullion-v"></div>
+          <div class="window-mullion-h"></div>
+          <div class="window-hud">
+            <span class="clock-pill">4:00 PM</span>
+            <span class="sky-line">Plenty of time. Probably.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="paper-sheet start-card">
+        <h1 id="start-heading" class="start-title">Deadline Juggler</h1>
+        <p class="premise">It's 4 PM, your deadlines all landed tonight, and your phone won't quit.</p>
+
+        <div class="rules-strip">
+          Order your slips, then tap one to work. Switching costs 5 min. Below 25 energy, you work at half speed—tap the mug to rest 30 min. Catch the one urgent ping before it expires.
+        </div>
+
+        <label class="field-label" for="plate-input">What's on your plate tonight?</label>
+        <textarea
+          id="plate-input"
+          maxlength="520"
+          placeholder="Example: PBL slides due 6:30, fix login bug by 8, demo video by 10, call mom"
+        ></textarea>
+        <div class="char-row">
+          <span>We turn your real evening into a 90-second run.</span>
+          <span id="char-count">0 / 500</span>
+        </div>
+
+        <div class="start-actions">
+          <button id="btn-build" type="button" class="btn btn-primary">Build my evening</button>
+        </div>
+
+        <div id="start-msg" class="inline-msg hidden" role="alert"></div>
+      </div>
+    </section>
+
+    <!-- 2. BUILDING SCREEN -->
+    <section id="screen-building" class="screen" aria-live="polite">
+      <div class="paper-sheet building-card">
+        <h2>Setting up your desk</h2>
+        <div class="loading-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+        <p id="building-line" style="margin:0;font-size:1.05rem;">Turning your evening into paper slips…</p>
+      </div>
+    </section>
+
+    <!-- 3. PLANNING SCREEN -->
+    <section id="screen-plan" class="screen" aria-labelledby="plan-heading">
+      <div class="window-frame" aria-hidden="true">
+        <div class="window-sky" data-stage="afternoon">
+          <div class="sky-orb" style="top:18px;left:18%;"></div>
+          <div class="window-mullion-v"></div>
+          <div class="window-mullion-h"></div>
+          <div class="window-hud">
+            <span class="clock-pill">4:00 PM (paused)</span>
+            <span class="sky-line">Plenty of time. Probably.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="paper-sheet">
+        <div class="plan-header">
+          <div>
+            <h2 id="plan-heading">You've got this much tonight</h2>
+            <p id="plan-summary" style="margin:4px 0 0;color:var(--ink-soft);"></p>
+          </div>
+          <span id="plan-source-badge" class="badge sample">Backup level</span>
+        </div>
+
+        <div id="plan-notice" class="inline-msg info hidden" role="status"></div>
+
+        <p style="margin:12px 0 0;font-size:0.95rem;">
+          Drag the slips or use Up / Down to pick your starting order. The clock stays paused until you begin.
+        </p>
+
+        <ol id="plan-list" class="plan-list"></ol>
+
+        <div class="start-actions">
+          <button id="btn-start-play" type="button" class="btn btn-primary">Start 4:00 PM</button>
+          <button id="btn-back-start" type="button" class="btn">Back</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. PLAYING SCREEN -->
+    <section id="screen-play" class="screen" aria-label="Desk game board">
+      <div class="window-frame">
+        <div id="play-sky" class="window-sky" data-stage="afternoon">
+          <svg class="sky-stars" viewBox="0 0 600 120" preserveAspectRatio="none" aria-hidden="true">
+            <circle cx="52" cy="24" r="2" fill="#FFFDF7" />
+            <circle cx="138" cy="18" r="1.5" fill="#FFFDF7" />
+            <circle cx="220" cy="34" r="2" fill="#FFFDF7" />
+            <circle cx="330" cy="16" r="1.5" fill="#FFFDF7" />
+            <circle cx="420" cy="28" r="2.2" fill="#FFFDF7" />
+            <circle cx="515" cy="20" r="1.5" fill="#FFFDF7" />
+            <circle cx="560" cy="40" r="2" fill="#FFFDF7" />
+          </svg>
+          <div id="sky-orb" class="sky-orb" style="top:18px;left:16%;"></div>
+          <div class="window-mullion-v"></div>
+          <div class="window-mullion-h"></div>
+          <div class="window-hud">
+            <span id="clock-display" class="clock-pill">4:00 PM</span>
+            <span id="sky-line" class="sky-line">Plenty of time. Probably.</span>
+          </div>
+        </div>
+        <div class="window-progress" aria-hidden="true">
+          <div id="clock-progress" class="window-progress-fill"></div>
+        </div>
+      </div>
+
+      <div class="top-controls">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span id="play-source-badge" class="badge sample">Backup level</span>
+          <span id="active-task-label" style="font-weight:700;font-size:0.95rem;">Tap a slip to start working</span>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button id="btn-sound" type="button" class="btn btn-small" aria-pressed="false">Sound: Off</button>
+          <button id="btn-pause" type="button" class="btn btn-small">Pause</button>
+        </div>
+      </div>
+
+      <div id="reaction-bar" class="reaction-bar" role="status" aria-live="polite">
+        <span aria-hidden="true">✎</span>
+        <span id="reaction-text">Pick a paper slip to get moving.</span>
+      </div>
+
+      <div class="desk-grid">
+        <div id="slips-container" class="slips-column" aria-label="Task slips"></div>
+
+        <div class="dock-column">
+          <!-- Mug (Energy) -->
+          <div class="mug-panel">
+            <div class="mug-visual" aria-hidden="true">
+              <svg viewBox="0 0 70 70" width="66" height="66">
+                <rect x="10" y="16" width="40" height="44" rx="6" fill="#FFFDF7" stroke="#1F2A44" stroke-width="3" />
+                <clipPath id="mugClip">
+                  <rect x="13" y="19" width="34" height="38" rx="3" />
+                </clipPath>
+                <rect id="mug-liquid" x="13" y="19" width="34" height="38" fill="#6F4E37" clip-path="url(#mugClip)" />
+                <path d="M50 24 C62 24, 62 46, 50 46" fill="none" stroke="#1F2A44" stroke-width="3.5" stroke-linecap="round" />
+                <path d="M22 10 Q25 5 22 2 M34 11 Q37 6 34 3" fill="none" stroke="#1F2A44" stroke-width="2" stroke-linecap="round" opacity="0.55" />
+              </svg>
+            </div>
+            <div class="mug-info">
+              <div style="display:flex;justify-content:space-between;align-items:baseline;">
+                <strong style="font-family:var(--font-head);">Energy</strong>
+                <span id="energy-text" style="font-weight:700;">100 / 100</span>
+              </div>
+              <div class="energy-bar" aria-hidden="true">
+                <div id="energy-fill" class="energy-fill"></div>
+              </div>
+              <button id="btn-break" type="button" class="btn btn-leaf btn-small" style="width:100%;">
+                Take 30m break (+25 energy)
+              </button>
+            </div>
+          </div>
+
+          <!-- Phone (Pings + Silence) -->
+          <div class="phone-panel" aria-label="Phone">
+            <div class="phone-top">
+              <span class="phone-label">Phone <span id="phone-count" style="font-weight:400;font-size:0.86rem;opacity:0.85;"></span></span>
+              <button id="btn-silence" type="button" class="silence-btn" aria-pressed="false">
+                Silence: Off
+              </button>
+            </div>
+            <div id="phone-screen" class="phone-screen" aria-live="polite">
+              <p class="phone-idle">No pings right now.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="player-hands-bar" aria-hidden="true">
+        <svg viewBox="0 0 180 28" width="140" height="22">
+          <rect x="18" y="10" width="38" height="16" rx="8" fill="#FFFDF7" stroke="#1F2A44" stroke-width="2" />
+          <rect x="124" y="10" width="38" height="16" rx="8" fill="#FFFDF7" stroke="#1F2A44" stroke-width="2" />
+          <path d="M58 24 Q90 6 122 24" fill="none" stroke="#1F2A44" stroke-width="2.5" stroke-dasharray="4 4" />
+        </svg>
+        <span>Shortcuts: 1–6 task, B break, S silence</span>
+      </div>
+    </section>
+
+    <!-- 5 & 6. RESULT & REVIEW SCREEN -->
+    <section id="screen-result" class="screen" aria-labelledby="result-heading">
+      <div class="window-frame" aria-hidden="true">
+        <div class="window-sky" data-stage="night">
+          <svg class="sky-stars" viewBox="0 0 600 120" preserveAspectRatio="none">
+            <circle cx="52" cy="24" r="2" fill="#FFFDF7" />
+            <circle cx="150" cy="18" r="1.5" fill="#FFFDF7" />
+            <circle cx="240" cy="30" r="2" fill="#FFFDF7" />
+            <circle cx="380" cy="18" r="1.8" fill="#FFFDF7" />
+            <circle cx="490" cy="26" r="2" fill="#FFFDF7" />
+          </svg>
+          <div class="sky-orb" style="top:16px;left:78%;"></div>
+          <div class="window-mullion-v"></div>
+          <div class="window-mullion-h"></div>
+          <div class="window-hud">
+            <span class="clock-pill">10:00 PM</span>
+            <span class="sky-line">Aaand it's 10 PM</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="paper-sheet">
+        <div class="plan-header">
+          <h2 id="result-heading">Aaand it's 10 PM</h2>
+          <span id="result-source-badge" class="badge sample">Backup level</span>
+        </div>
+
+        <div class="score-hero">
+          <div class="score-box">
+            <div id="final-score" class="score-num">0</div>
+            <div style="font-weight:700;font-size:0.9rem;">out of 100</div>
+          </div>
+          <div>
+            <h3 id="ending-title" style="font-size:1.5rem;margin-bottom:4px;">Calm finisher</h3>
+            <p id="ending-msg" style="margin:0;color:var(--ink-soft);"></p>
+          </div>
+        </div>
+
+        <div id="breakdown-grid" class="breakdown-grid"></div>
+
+        <div class="result-lists">
+          <div class="list-box">
+            <h3>✓ Got done</h3>
+            <ul id="done-list"></ul>
+          </div>
+          <div class="list-box">
+            <h3>○ Slipped</h3>
+            <ul id="slipped-list"></ul>
+          </div>
+        </div>
+
+        <details class="timeline-box">
+          <summary>Run timeline (4:00 PM → 10:00 PM)</summary>
+          <ol id="run-timeline" class="timeline-list"></ol>
+        </details>
+
+        <div class="review-box">
+          <div class="plan-header" style="margin-bottom:8px;">
+            <h3 style="font-size:1.25rem;">Review</h3>
+            <span id="review-badge" class="badge">Loading…</span>
+          </div>
+          <div id="review-notice" class="inline-msg info hidden" role="status"></div>
+          <p id="review-loading" style="margin:6px 0;">Looking back at your evening…</p>
+          <div id="review-content" class="hidden">
+            <ul id="review-obs" class="review-obs"></ul>
+            <p style="font-weight:700;margin:8px 0 4px;">Suggested order:</p>
+            <div id="review-order" class="order-chips"></div>
+            <div class="sticky-note" style="margin-top:10px;">
+              <strong>For next time:</strong> <span id="review-tip"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="start-actions" style="margin-top:18px;">
+          <button id="btn-replay" type="button" class="btn btn-primary">Replay this evening</button>
+          <button id="btn-new" type="button" class="btn">New evening</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Pause overlay -->
+  <div id="pause-overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+    <div class="overlay-card">
+      <h2 id="pause-title" style="margin-bottom:8px;">Clock paused</h2>
+      <p id="pause-reason" style="margin:0 0 16px;color:var(--ink-soft);">Take a breath. Your evening is waiting.</p>
+      <button id="btn-resume" type="button" class="btn btn-primary" style="width:100%;">Resume evening</button>
+    </div>
+  </div>
+
+  <script src="js/game.js"></script>
+</body>
+</html>

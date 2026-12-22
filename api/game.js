@@ -58,6 +58,65 @@ function extractJsonObject(raw) {
   }
 }
 
+// Fix small AI mistakes in code so a good level is not thrown away.
+function repairLevel(data) {
+  if (!data || !Array.isArray(data.tasks) || !Array.isArray(data.pings)) return data;
+  const usedIds = new Set();
+  data.tasks.forEach((t, i) => {
+    if (!t || typeof t !== "object") return;
+    let id = typeof t.id === "string" ? t.id.trim() : "";
+    if (!id || usedIds.has(id) || id.length > 20) id = `t${i + 1}`;
+    while (usedIds.has(id)) id = `${id}_${i + 1}`;
+    usedIds.add(id);
+    t.id = id;
+    if (typeof t.title === "string") t.title = t.title.trim().slice(0, 60);
+    t.minutes = Math.min(120, Math.max(20, Math.round(Number(t.minutes) || 45)));
+    t.mustDo = t.mustDo === true;
+    const dueMin = parseTimeToMin(t.deadline);
+    if (dueMin === null) {
+      t.deadline = "22:00";
+    } else {
+      t.deadline = formatMinToTime(Math.min(DAY_END, Math.max(DAY_START + 50, dueMin)));
+    }
+  });
+
+  if (data.tasks.length > 0 && !data.tasks.some((t) => t.mustDo)) {
+    data.tasks[0].mustDo = true;
+  }
+
+  let must = data.tasks.filter((t) => t.mustDo)
+    .sort((a, b) => (parseTimeToMin(a.deadline) || DAY_END) - (parseTimeToMin(b.deadline) || DAY_END));
+
+  let mustTotal = must.reduce((sum, t) => sum + t.minutes, 0);
+  while (mustTotal > 240 && must.length > 1) {
+    const demote = must.pop();
+    demote.mustDo = false;
+    mustTotal -= demote.minutes;
+  }
+  if (must.length === 1 && must[0].minutes > 120) {
+    must[0].minutes = 120;
+  }
+
+  let clock = DAY_START;
+  for (const t of must) {
+    clock += t.minutes;
+    const due = Math.max(parseTimeToMin(t.deadline) || DAY_END, clock + 30);
+    t.deadline = formatMinToTime(Math.min(DAY_END, due));
+  }
+
+  const pings = data.pings.slice(0, 5);
+  const urgent = Math.max(0, pings.findIndex((p) => p && p.urgent === true));
+  pings.forEach((p, i) => {
+    if (!p || typeof p !== "object") return;
+    if (typeof p.from === "string") p.from = p.from.trim().slice(0, 35);
+    if (typeof p.text === "string") p.text = p.text.trim().slice(0, 100);
+    p.at = formatMinToTime(DAY_START + 40 + i * 60 + Math.floor(Math.random() * 20));
+    p.urgent = i === urgent;
+  });
+  data.pings = pings;
+  return data;
+}
+
 function validateLevel(data) {
   if (!data || typeof data !== "object") return { ok: false, reason: "Response was not an object." };
   if (!Array.isArray(data.tasks) || data.tasks.length < 3 || data.tasks.length > 6) {
@@ -271,7 +330,8 @@ async function callGroq(apiKey, messages, temperature = 0.4) {
       model: MODEL,
       messages,
       temperature,
-      max_tokens: 900,
+      max_completion_tokens: 2500,
+      reasoning_effort: "low",
       response_format: { type: "json_object" }
     })
   });
@@ -300,7 +360,7 @@ async function handleLevel(req, res, apiKey) {
   if (!text) {
     return res.status(400).json({
       error: "empty",
-      message: "Write a line or two about tonight first, or tap \"Try a sample evening\"."
+      message: "Write a line or two about tonight first."
     });
   }
   if (text.length > MAX_INPUT_LEN) {
@@ -312,7 +372,7 @@ async function handleLevel(req, res, apiKey) {
   if (isLikelyNonsense(text)) {
     return res.status(400).json({
       error: "nonsense",
-      message: "That didn't look like a list of tasks. Try something like \"slides for 6pm, fix bug, call mom\" or try the sample evening."
+      message: "That didn't look like a list of tasks. Try something like \"slides for 6pm, fix bug, call mom\"."
     });
   }
 
@@ -322,7 +382,7 @@ async function handleLevel(req, res, apiKey) {
       source: "sample",
       fallback: true,
       reason: "no_key",
-      message: "No API key is configured on this server, so we loaded the sample evening instead."
+      message: "No API key is configured on this server, so we loaded a backup level instead."
     });
   }
 
@@ -340,7 +400,7 @@ async function handleLevel(req, res, apiKey) {
     "- When must-do tasks are sorted by deadline starting at 16:00, EVERY must-do task must finish at least 30 minutes BEFORE its deadline.",
     "- Exactly 5 pings, spread at least 25 minutes apart, times between 16:15 and 21:35.",
     "- EXACTLY 1 ping has urgent: true; the other 4 have urgent: false.",
-    "- Pings must relate to the player's evening. Keep them everyday and friendly: no private, offensive, or frightening content."
+    "- Pings must relate to the player's evening. Use 5 DIFFERENT realistic senders (like Class group, Lab partner, Friend, Mom, Professor, Video app, or a name from the player's text). Never use \"You\" or \"assistant\" as a sender. Keep them everyday and friendly: no private, offensive, or frightening content."
   ].join("\n");
 
   let lastReason = "validation_failed";
@@ -359,7 +419,7 @@ async function handleLevel(req, res, apiKey) {
     try {
       const content = await callGroq(apiKey, messages, attempt === 0 ? 0.35 : 0.2);
       const parsed = extractJsonObject(content);
-      const checked = validateLevel(parsed);
+      const checked = validateLevel(repairLevel(parsed));
       if (checked.ok) {
         return res.status(200).json({
           ...checked.level,
@@ -368,6 +428,7 @@ async function handleLevel(req, res, apiKey) {
         });
       }
       lastReason = checked.reason;
+      console.error(`Groq level validation failed (attempt ${attempt + 1}):`, lastReason);
     } catch (err) {
       if (err.code === 429) {
         return res.status(429).json({
@@ -376,10 +437,11 @@ async function handleLevel(req, res, apiKey) {
           fallback: true,
           rateLimited: true,
           reason: "rate_limit",
-          message: "Groq hit a rate limit (429). Here's the sample evening so you can still play right away."
+          message: "Groq hit a rate limit (429). Here's a backup level so you can still play right away."
         });
       }
       lastReason = err.message || "network_error";
+      console.error("Groq level error:", lastReason);
     }
   }
 
@@ -388,7 +450,7 @@ async function handleLevel(req, res, apiKey) {
     source: "sample",
     fallback: true,
     reason: "validation_failed",
-    message: "The AI couldn't build a fair level this time, so we loaded the sample evening instead."
+    message: "The AI couldn't build a fair level this time, so we loaded a backup level instead."
   });
 }
 
@@ -459,7 +521,7 @@ async function handleReview(req, res, apiKey) {
         fallback: false
       });
     }
-  } catch (err) {
+    } catch (err) {
     if (err.code === 429) {
       return res.status(429).json({
         ...localFallback,
@@ -470,6 +532,7 @@ async function handleReview(req, res, apiKey) {
         message: "Groq hit a rate limit (429), so here's a quick rule-based recap instead."
       });
     }
+    console.error("Groq review error:", err.message || err);
   }
 
   return res.status(200).json({

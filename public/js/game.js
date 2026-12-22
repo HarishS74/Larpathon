@@ -1,1239 +1,3 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Deadline Juggler</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:wght@600;700;800&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --ink: #1F2A44;
-      --ink-soft: #3D4A68;
-      --paper: #FFFDF7;
-      --paper-edge: #E6DEC8;
-      --desk: #C98F5A;
-      --desk-dark: #A97240;
-      --sticky: #FFD84D;
-      --sticky-edge: #DFB52A;
-      --alert: #E5484D;
-      --leaf: #2F7D5C;
-      --sky-pale: #9DD0F0;
-      --sky-orange: #F28C4B;
-      --sky-purple: #5A3E7A;
-      --sky-navy: #16203B;
-      --font-head: "Bricolage Grotesque", system-ui, -apple-system, sans-serif;
-      --font-body: "Atkinson Hyperlegible", system-ui, -apple-system, sans-serif;
-      --focus-ring: 3px solid #1F2A44;
-    }
-
-    *, *::before, *::after {
-      box-sizing: border-box;
-    }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      background-color: var(--desk);
-      color: var(--ink);
-      font-family: var(--font-body);
-      font-size: 16px;
-      line-height: 1.5;
-      min-height: 100vh;
-    }
-
-    /* Subtle horizontal desk plank texture — flat, no gradient wash */
-    body {
-      background-image:
-        repeating-linear-gradient(
-          0deg,
-          transparent 0px,
-          transparent 79px,
-          rgba(31, 42, 68, 0.08) 79px,
-          rgba(31, 42, 68, 0.08) 81px
-        );
-    }
-
-    h1, h2, h3 {
-      font-family: var(--font-head);
-      margin: 0;
-      line-height: 1.15;
-      color: var(--ink);
-    }
-
-    button, textarea, input {
-      font-family: var(--font-body);
-      font-size: 1rem;
-      color: var(--ink);
-    }
-
-    button:focus-visible,
-    textarea:focus-visible,
-    [tabindex]:focus-visible {
-      outline: var(--focus-ring);
-      outline-offset: 2px;
-    }
-
-    .app-shell {
-      max-width: 960px;
-      margin: 0 auto;
-      padding: 14px 12px 28px;
-    }
-
-    .screen {
-      display: none;
-    }
-
-    .screen.active {
-      display: block;
-    }
-
-    /* Paper & Sticky surfaces */
-    .paper-sheet {
-      background: var(--paper);
-      border: 2px solid var(--ink);
-      box-shadow: 5px 5px 0 var(--ink);
-      padding: 20px;
-    }
-
-    .sticky-note {
-      background: var(--sticky);
-      border: 2px solid var(--ink);
-      box-shadow: 3px 3px 0 var(--ink);
-      padding: 12px 14px;
-    }
-
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 3px 10px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      border: 2px solid var(--ink);
-      background: var(--paper);
-    }
-
-    .badge.ai {
-      background: #E2F3EA;
-      color: var(--leaf);
-      border-color: var(--leaf);
-    }
-
-    .badge.sample {
-      background: var(--sticky);
-      color: var(--ink);
-    }
-
-    .badge.alert {
-      background: #FDE7E8;
-      color: #9E1F24;
-      border-color: var(--alert);
-    }
-
-    /* Buttons */
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      min-height: 46px;
-      padding: 10px 18px;
-      font-weight: 700;
-      border: 2px solid var(--ink);
-      background: var(--paper);
-      color: var(--ink);
-      box-shadow: 3px 3px 0 var(--ink);
-      cursor: pointer;
-      transition: transform 80ms ease, box-shadow 80ms ease;
-    }
-
-    .btn:hover:not(:disabled) {
-      transform: translate(-1px, -1px);
-      box-shadow: 4px 4px 0 var(--ink);
-    }
-
-    .btn:active:not(:disabled) {
-      transform: translate(2px, 2px);
-      box-shadow: 1px 1px 0 var(--ink);
-    }
-
-    .btn:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
-
-    .btn-primary {
-      background: var(--ink);
-      color: var(--paper);
-    }
-
-    .btn-leaf {
-      background: var(--leaf);
-      color: var(--paper);
-    }
-
-    .btn-alert {
-      background: var(--alert);
-      color: var(--paper);
-    }
-
-    .btn-sticky {
-      background: var(--sticky);
-      color: var(--ink);
-    }
-
-    .btn-small {
-      min-height: 44px;
-      padding: 6px 12px;
-      font-size: 0.92rem;
-    }
-
-    .btn-icon {
-      min-width: 44px;
-      min-height: 44px;
-      padding: 6px;
-    }
-
-    /* Window (the one bold visual) */
-    .window-frame {
-      border: 5px solid var(--ink);
-      background: var(--ink);
-      box-shadow: 0 6px 0 rgba(31, 42, 68, 0.25);
-      overflow: hidden;
-      margin-bottom: 14px;
-    }
-
-    .window-sky {
-      position: relative;
-      height: 118px;
-      background-color: var(--sky-pale);
-      transition: background-color 1200ms ease;
-      overflow: hidden;
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      padding: 12px 16px;
-    }
-
-    .window-sky[data-stage="afternoon"] { background-color: var(--sky-pale); }
-    .window-sky[data-stage="sunset"] { background-color: var(--sky-orange); }
-    .window-sky[data-stage="dusk"] { background-color: var(--sky-purple); }
-    .window-sky[data-stage="night"] { background-color: var(--sky-navy); }
-
-    .sky-orb {
-      position: absolute;
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      background: #FFF6CC;
-      border: 2px solid var(--ink);
-      transition: top 500ms linear, left 500ms linear, background-color 800ms ease;
-      pointer-events: none;
-    }
-
-    .window-sky[data-stage="sunset"] .sky-orb {
-      background: #FFD84D;
-    }
-
-    .window-sky[data-stage="dusk"] .sky-orb,
-    .window-sky[data-stage="night"] .sky-orb {
-      background: #F4F1DE;
-      box-shadow: -8px 2px 0 0 rgba(244, 241, 222, 0.2);
-    }
-
-    .sky-stars {
-      position: absolute;
-      inset: 0;
-      opacity: 0;
-      transition: opacity 900ms ease;
-      pointer-events: none;
-    }
-
-    .window-sky[data-stage="dusk"] .sky-stars { opacity: 0.45; }
-    .window-sky[data-stage="night"] .sky-stars { opacity: 1; }
-
-    .window-mullion-v {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      left: 50%;
-      width: 4px;
-      background: rgba(31, 42, 68, 0.35);
-      pointer-events: none;
-    }
-
-    .window-mullion-h {
-      position: absolute;
-      left: 0;
-      right: 0;
-      top: 56%;
-      height: 4px;
-      background: rgba(31, 42, 68, 0.35);
-      pointer-events: none;
-    }
-
-    .window-hud {
-      position: relative;
-      z-index: 2;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      width: 100%;
-    }
-
-    .clock-pill {
-      background: var(--paper);
-      color: var(--ink);
-      border: 2px solid var(--ink);
-      padding: 4px 12px;
-      font-family: var(--font-head);
-      font-size: 1.45rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-    }
-
-    .sky-line {
-      background: var(--paper);
-      color: var(--ink);
-      border: 2px solid var(--ink);
-      padding: 4px 10px;
-      font-size: 0.92rem;
-      font-weight: 700;
-    }
-
-    .window-progress {
-      height: 7px;
-      background: #E6DEC8;
-      width: 100%;
-      position: relative;
-    }
-
-    .window-progress-fill {
-      height: 100%;
-      background: var(--sticky);
-      width: 0%;
-      transition: width 150ms linear;
-    }
-
-    /* Start Screen */
-    .start-card {
-      max-width: 620px;
-      margin: 10px auto 0;
-    }
-
-    .start-title {
-      font-size: clamp(2rem, 7vw, 3rem);
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      margin-bottom: 6px;
-    }
-
-    .premise {
-      font-size: 1.12rem;
-      color: var(--ink-soft);
-      margin: 0 0 14px;
-    }
-
-    .rules-strip {
-      background: var(--sticky);
-      border: 2px solid var(--ink);
-      padding: 10px 14px;
-      margin-bottom: 18px;
-      font-size: 0.96rem;
-    }
-
-    .field-label {
-      display: block;
-      font-weight: 700;
-      font-size: 1.05rem;
-      margin-bottom: 6px;
-    }
-
-    textarea#plate-input {
-      width: 100%;
-      min-height: 108px;
-      padding: 12px;
-      border: 2px solid var(--ink);
-      background: #FFFFFF;
-      resize: vertical;
-      line-height: 1.45;
-    }
-
-    .char-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.88rem;
-      color: var(--ink-soft);
-      margin: 6px 0 14px;
-    }
-
-    .start-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    .inline-msg {
-      margin-top: 12px;
-      padding: 10px 12px;
-      border: 2px solid var(--alert);
-      background: #FDE7E8;
-      color: #8E1B20;
-      font-weight: 700;
-      font-size: 0.95rem;
-    }
-
-    .inline-msg.info {
-      border-color: var(--ink);
-      background: #FFF6CC;
-      color: var(--ink);
-    }
-
-    .hidden {
-      display: none !important;
-    }
-
-    /* Building Screen */
-    .building-card {
-      max-width: 520px;
-      margin: 24px auto;
-      text-align: center;
-    }
-
-    .loading-dots {
-      display: inline-flex;
-      gap: 8px;
-      margin: 16px 0 8px;
-    }
-
-    .loading-dots span {
-      width: 12px;
-      height: 12px;
-      background: var(--ink);
-      border-radius: 50%;
-      animation: bounce 900ms infinite ease-in-out;
-    }
-
-    .loading-dots span:nth-child(2) { animation-delay: 150ms; }
-    .loading-dots span:nth-child(3) { animation-delay: 300ms; }
-
-    @keyframes bounce {
-      0%, 80%, 100% { transform: translateY(0); }
-      40% { transform: translateY(-8px); }
-    }
-
-    /* Planning Screen */
-    .plan-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    .plan-list {
-      list-style: none;
-      margin: 14px 0 18px;
-      padding: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .plan-item {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      background: var(--paper);
-      border: 2px solid var(--ink);
-      box-shadow: 3px 3px 0 var(--ink);
-      padding: 10px 12px;
-      cursor: grab;
-    }
-
-    .plan-item.dragging {
-      opacity: 0.6;
-      background: #FFF6CC;
-    }
-
-    .plan-rank {
-      font-family: var(--font-head);
-      font-weight: 800;
-      font-size: 1.2rem;
-      min-width: 26px;
-      text-align: center;
-    }
-
-    .plan-meta {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .plan-title {
-      font-weight: 700;
-      font-size: 1.02rem;
-    }
-
-    .plan-sub {
-      font-size: 0.88rem;
-      color: var(--ink-soft);
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 2px;
-    }
-
-    .plan-arrows {
-      display: flex;
-      gap: 4px;
-    }
-
-    /* Playing Desk Layout */
-    .top-controls {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .reaction-bar {
-      background: var(--sticky);
-      border: 2px solid var(--ink);
-      box-shadow: 3px 3px 0 var(--ink);
-      padding: 9px 14px;
-      font-weight: 700;
-      margin-bottom: 14px;
-      min-height: 44px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .desk-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 14px;
-    }
-
-    @media (min-width: 740px) {
-      .desk-grid {
-        grid-template-columns: 1.45fr 1fr;
-        align-items: start;
-      }
-    }
-
-    .slips-column {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .task-slip {
-      position: relative;
-      text-align: left;
-      width: 100%;
-      background: var(--paper);
-      border: 2px solid var(--ink);
-      border-left-width: 7px;
-      box-shadow: 3px 3px 0 var(--ink);
-      padding: 12px 14px;
-      cursor: pointer;
-      transition: transform 90ms ease, background-color 120ms ease;
-    }
-
-    .task-slip.must {
-      border-left-color: var(--ink);
-    }
-
-    .task-slip.opt {
-      border-left-color: var(--leaf);
-    }
-
-    .task-slip.working {
-      background: #FFF8D8;
-      transform: translate(-1px, -2px);
-      box-shadow: 5px 5px 0 var(--ink);
-    }
-
-    .task-slip.late:not(.done) {
-      border-left-color: var(--alert);
-    }
-
-    .task-slip.done {
-      background: #F1F6F3;
-      border-left-color: var(--leaf);
-      opacity: 0.85;
-      cursor: default;
-    }
-
-    .task-slip.done .slip-title {
-      text-decoration: line-through;
-      text-decoration-thickness: 2.5px;
-      text-decoration-color: var(--leaf);
-    }
-
-    .slip-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-    }
-
-    .slip-title {
-      font-family: var(--font-head);
-      font-weight: 700;
-      font-size: 1.08rem;
-    }
-
-    .slip-tag {
-      font-size: 0.8rem;
-      font-weight: 700;
-      white-space: nowrap;
-      padding: 2px 7px;
-      border: 1.5px solid var(--ink);
-      background: #FFFFFF;
-    }
-
-    .slip-tag.must {
-      background: var(--ink);
-      color: var(--paper);
-    }
-
-    .slip-tag.opt {
-      background: #E2F3EA;
-      color: var(--leaf);
-      border-color: var(--leaf);
-    }
-
-    .slip-meta {
-      font-size: 0.88rem;
-      color: var(--ink-soft);
-      margin-top: 4px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    .pencil-track {
-      height: 8px;
-      background: #EAE2CC;
-      border: 1.5px solid var(--ink);
-      margin-top: 9px;
-      overflow: hidden;
-    }
-
-    .pencil-fill {
-      height: 100%;
-      width: 0%;
-      background: var(--ink);
-      transition: width 120ms linear;
-    }
-
-    .task-slip.done .pencil-fill {
-      background: var(--leaf);
-    }
-
-    .task-slip.late:not(.done) .pencil-fill {
-      background: var(--alert);
-    }
-
-    /* Right Dock: Mug + Phone */
-    .dock-column {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .mug-panel {
-      background: var(--paper);
-      border: 2px solid var(--ink);
-      box-shadow: 4px 4px 0 var(--ink);
-      padding: 14px;
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .mug-visual {
-      position: relative;
-      width: 66px;
-      height: 66px;
-      flex-shrink: 0;
-    }
-
-    .mug-info {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .energy-bar {
-      height: 10px;
-      border: 1.5px solid var(--ink);
-      background: #EAE2CC;
-      margin: 6px 0 8px;
-      overflow: hidden;
-    }
-
-    .energy-fill {
-      height: 100%;
-      width: 100%;
-      background: var(--leaf);
-      transition: width 150ms linear, background-color 200ms ease;
-    }
-
-    .energy-fill.low {
-      background: var(--alert);
-    }
-
-    .phone-panel {
-      background: #232D46;
-      color: var(--paper);
-      border: 3px solid var(--ink);
-      box-shadow: 4px 4px 0 var(--ink);
-      padding: 14px;
-      border-radius: 14px;
-    }
-
-    .phone-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .phone-label {
-      font-family: var(--font-head);
-      font-weight: 700;
-      font-size: 1rem;
-    }
-
-    .silence-btn {
-      min-height: 44px;
-      padding: 6px 12px;
-      font-size: 0.88rem;
-      font-weight: 700;
-      border: 2px solid var(--paper);
-      background: transparent;
-      color: var(--paper);
-      cursor: pointer;
-    }
-
-    .silence-btn[aria-pressed="true"] {
-      background: var(--sticky);
-      color: var(--ink);
-      border-color: var(--sticky);
-    }
-
-    .phone-screen {
-      background: #171E30;
-      border: 2px solid #3B496B;
-      padding: 12px;
-      min-height: 120px;
-      border-radius: 8px;
-    }
-
-    .phone-idle {
-      color: #C7D0E6;
-      font-size: 0.92rem;
-      margin: 0;
-    }
-
-    .ping-card {
-      background: var(--paper);
-      color: var(--ink);
-      border: 2px solid var(--ink);
-      padding: 10px;
-      animation: slideIn 220ms ease-out;
-    }
-
-    .ping-card.urgent {
-      border-color: var(--alert);
-      background: #FFF0F0;
-    }
-
-    @keyframes slideIn {
-      from { transform: translateY(-10px); opacity: 0; }
-      to { transform: translateY(0); opacity: 1; }
-    }
-
-    .ping-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      margin-bottom: 4px;
-    }
-
-    .ping-text {
-      margin: 0 0 8px;
-      font-size: 0.96rem;
-    }
-
-    .ping-timer {
-      height: 6px;
-      background: #E6DEC8;
-      border: 1px solid var(--ink);
-      margin-bottom: 10px;
-      overflow: hidden;
-    }
-
-    .ping-timer-fill {
-      height: 100%;
-      width: 100%;
-      background: var(--alert);
-    }
-
-    .ping-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    .player-hands-bar {
-      margin-top: 14px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 10px;
-      font-size: 0.85rem;
-      color: var(--ink);
-      opacity: 0.9;
-    }
-
-    /* Result & Review */
-    .score-hero {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 16px;
-      margin: 12px 0 18px;
-    }
-
-    .score-box {
-      background: var(--sticky);
-      border: 3px solid var(--ink);
-      box-shadow: 4px 4px 0 var(--ink);
-      padding: 12px 20px;
-      text-align: center;
-      min-width: 118px;
-    }
-
-    .score-num {
-      font-family: var(--font-head);
-      font-size: 2.5rem;
-      font-weight: 800;
-      line-height: 1;
-    }
-
-    .breakdown-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
-      gap: 10px;
-      margin-bottom: 18px;
-    }
-
-    .breakdown-cell {
-      border: 2px solid var(--ink);
-      background: #FFFFFF;
-      padding: 10px 12px;
-    }
-
-    .breakdown-label {
-      font-size: 0.86rem;
-      color: var(--ink-soft);
-    }
-
-    .breakdown-val {
-      font-family: var(--font-head);
-      font-size: 1.25rem;
-      font-weight: 800;
-    }
-
-    .result-lists {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-
-    @media (min-width: 640px) {
-      .result-lists {
-        grid-template-columns: 1fr 1fr;
-      }
-    }
-
-    .list-box {
-      border: 2px solid var(--ink);
-      padding: 12px;
-      background: #FFFFFF;
-    }
-
-    .list-box h3 {
-      font-size: 1.05rem;
-      margin-bottom: 8px;
-    }
-
-    .list-box ul {
-      margin: 0;
-      padding-left: 18px;
-    }
-
-    .review-box {
-      margin-top: 16px;
-      border-top: 2px dashed var(--ink);
-      padding-top: 16px;
-    }
-
-    .review-obs {
-      margin: 10px 0;
-      padding-left: 20px;
-    }
-
-    .order-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin: 8px 0 12px;
-    }
-
-    .order-chip {
-      border: 2px solid var(--ink);
-      background: var(--paper);
-      padding: 4px 10px;
-      font-size: 0.9rem;
-      font-weight: 700;
-    }
-
-    /* Pause overlay */
-    .overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(31, 42, 68, 0.72);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 50;
-    }
-
-    .overlay-card {
-      max-width: 380px;
-      width: 100%;
-      background: var(--paper);
-      border: 3px solid var(--ink);
-      box-shadow: 6px 6px 0 var(--ink);
-      padding: 20px;
-      text-align: center;
-    }
-
-    /* Reduced motion */
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
-      }
-    }
-
-    .sr-only {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      padding: 0;
-      margin: -1px;
-      overflow: hidden;
-      clip: rect(0, 0, 0, 0);
-      white-space: nowrap;
-      border: 0;
-    }
-  </style>
-</head>
-<body>
-  <main class="app-shell">
-    <!-- 1. START SCREEN -->
-    <section id="screen-start" class="screen active" aria-labelledby="start-heading">
-      <div class="window-frame" aria-hidden="true">
-        <div class="window-sky" data-stage="afternoon">
-          <div class="sky-orb" style="top:18px;left:18%;"></div>
-          <div class="window-mullion-v"></div>
-          <div class="window-mullion-h"></div>
-          <div class="window-hud">
-            <span class="clock-pill">4:00 PM</span>
-            <span class="sky-line">Plenty of time. Probably.</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="paper-sheet start-card">
-        <h1 id="start-heading" class="start-title">Deadline Juggler</h1>
-        <p class="premise">It's 4 PM, your deadlines all landed tonight, and your phone won't quit.</p>
-
-        <div class="rules-strip">
-          Order your slips, then tap one to work. Switching costs 5 min. Below 25 energy, you work at half speed—tap the mug to rest 30 min. Catch the one urgent ping before it expires.
-        </div>
-
-        <label class="field-label" for="plate-input">What's on your plate tonight?</label>
-        <textarea
-          id="plate-input"
-          maxlength="520"
-          placeholder="Example: PBL slides due 6:30, fix login bug by 8, demo video by 10, call mom"
-        ></textarea>
-        <div class="char-row">
-          <span>We turn your real evening into a 90-second run.</span>
-          <span id="char-count">0 / 500</span>
-        </div>
-
-        <div class="start-actions">
-          <button id="btn-build" type="button" class="btn btn-primary">Build my evening</button>
-          <button id="btn-sample" type="button" class="btn btn-sticky">Try a sample evening</button>
-        </div>
-
-        <div id="start-msg" class="inline-msg hidden" role="alert"></div>
-      </div>
-    </section>
-
-    <!-- 2. BUILDING SCREEN -->
-    <section id="screen-building" class="screen" aria-live="polite">
-      <div class="paper-sheet building-card">
-        <h2>Setting up your desk</h2>
-        <div class="loading-dots" aria-hidden="true"><span></span><span></span><span></span></div>
-        <p id="building-line" style="margin:0;font-size:1.05rem;">Turning your evening into paper slips…</p>
-      </div>
-    </section>
-
-    <!-- 3. PLANNING SCREEN -->
-    <section id="screen-plan" class="screen" aria-labelledby="plan-heading">
-      <div class="window-frame" aria-hidden="true">
-        <div class="window-sky" data-stage="afternoon">
-          <div class="sky-orb" style="top:18px;left:18%;"></div>
-          <div class="window-mullion-v"></div>
-          <div class="window-mullion-h"></div>
-          <div class="window-hud">
-            <span class="clock-pill">4:00 PM (paused)</span>
-            <span class="sky-line">Plenty of time. Probably.</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="paper-sheet">
-        <div class="plan-header">
-          <div>
-            <h2 id="plan-heading">You've got this much tonight</h2>
-            <p id="plan-summary" style="margin:4px 0 0;color:var(--ink-soft);"></p>
-          </div>
-          <span id="plan-source-badge" class="badge sample">Sample</span>
-        </div>
-
-        <div id="plan-notice" class="inline-msg info hidden" role="status"></div>
-
-        <p style="margin:12px 0 0;font-size:0.95rem;">
-          Drag the slips or use Up / Down to pick your starting order. The clock stays paused until you begin.
-        </p>
-
-        <ol id="plan-list" class="plan-list"></ol>
-
-        <div class="start-actions">
-          <button id="btn-start-play" type="button" class="btn btn-primary">Start 4:00 PM</button>
-          <button id="btn-back-start" type="button" class="btn">Back</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4. PLAYING SCREEN -->
-    <section id="screen-play" class="screen" aria-label="Desk game board">
-      <div class="window-frame">
-        <div id="play-sky" class="window-sky" data-stage="afternoon">
-          <svg class="sky-stars" viewBox="0 0 600 120" preserveAspectRatio="none" aria-hidden="true">
-            <circle cx="52" cy="24" r="2" fill="#FFFDF7" />
-            <circle cx="138" cy="18" r="1.5" fill="#FFFDF7" />
-            <circle cx="220" cy="34" r="2" fill="#FFFDF7" />
-            <circle cx="330" cy="16" r="1.5" fill="#FFFDF7" />
-            <circle cx="420" cy="28" r="2.2" fill="#FFFDF7" />
-            <circle cx="515" cy="20" r="1.5" fill="#FFFDF7" />
-            <circle cx="560" cy="40" r="2" fill="#FFFDF7" />
-          </svg>
-          <div id="sky-orb" class="sky-orb" style="top:18px;left:16%;"></div>
-          <div class="window-mullion-v"></div>
-          <div class="window-mullion-h"></div>
-          <div class="window-hud">
-            <span id="clock-display" class="clock-pill">4:00 PM</span>
-            <span id="sky-line" class="sky-line">Plenty of time. Probably.</span>
-          </div>
-        </div>
-        <div class="window-progress" aria-hidden="true">
-          <div id="clock-progress" class="window-progress-fill"></div>
-        </div>
-      </div>
-
-      <div class="top-controls">
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-          <span id="play-source-badge" class="badge sample">Sample</span>
-          <span id="active-task-label" style="font-weight:700;font-size:0.95rem;">Tap a slip to start working</span>
-        </div>
-        <div style="display:flex;gap:8px;">
-          <button id="btn-sound" type="button" class="btn btn-small" aria-pressed="false">Sound: Off</button>
-          <button id="btn-pause" type="button" class="btn btn-small">Pause</button>
-        </div>
-      </div>
-
-      <div id="reaction-bar" class="reaction-bar" role="status" aria-live="polite">
-        <span aria-hidden="true">✎</span>
-        <span id="reaction-text">Pick a paper slip to get moving.</span>
-      </div>
-
-      <div class="desk-grid">
-        <div id="slips-container" class="slips-column" aria-label="Task slips"></div>
-
-        <div class="dock-column">
-          <!-- Mug (Energy) -->
-          <div class="mug-panel">
-            <div class="mug-visual" aria-hidden="true">
-              <svg viewBox="0 0 70 70" width="66" height="66">
-                <rect x="10" y="16" width="40" height="44" rx="6" fill="#FFFDF7" stroke="#1F2A44" stroke-width="3" />
-                <clipPath id="mugClip">
-                  <rect x="13" y="19" width="34" height="38" rx="3" />
-                </clipPath>
-                <rect id="mug-liquid" x="13" y="19" width="34" height="38" fill="#6F4E37" clip-path="url(#mugClip)" />
-                <path d="M50 24 C62 24, 62 46, 50 46" fill="none" stroke="#1F2A44" stroke-width="3.5" stroke-linecap="round" />
-                <path d="M22 10 Q25 5 22 2 M34 11 Q37 6 34 3" fill="none" stroke="#1F2A44" stroke-width="2" stroke-linecap="round" opacity="0.55" />
-              </svg>
-            </div>
-            <div class="mug-info">
-              <div style="display:flex;justify-content:space-between;align-items:baseline;">
-                <strong style="font-family:var(--font-head);">Energy</strong>
-                <span id="energy-text" style="font-weight:700;">100 / 100</span>
-              </div>
-              <div class="energy-bar" aria-hidden="true">
-                <div id="energy-fill" class="energy-fill"></div>
-              </div>
-              <button id="btn-break" type="button" class="btn btn-leaf btn-small" style="width:100%;">
-                Take 30m break (+25 energy)
-              </button>
-            </div>
-          </div>
-
-          <!-- Phone (Pings + Silence) -->
-          <div class="phone-panel" aria-label="Phone">
-            <div class="phone-top">
-              <span class="phone-label">Phone <span id="phone-count" style="font-weight:400;font-size:0.86rem;opacity:0.85;"></span></span>
-              <button id="btn-silence" type="button" class="silence-btn" aria-pressed="false">
-                Silence: Off
-              </button>
-            </div>
-            <div id="phone-screen" class="phone-screen" aria-live="polite">
-              <p class="phone-idle">No pings right now.</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="player-hands-bar" aria-hidden="true">
-        <svg viewBox="0 0 180 28" width="140" height="22">
-          <rect x="18" y="10" width="38" height="16" rx="8" fill="#FFFDF7" stroke="#1F2A44" stroke-width="2" />
-          <rect x="124" y="10" width="38" height="16" rx="8" fill="#FFFDF7" stroke="#1F2A44" stroke-width="2" />
-          <path d="M58 24 Q90 6 122 24" fill="none" stroke="#1F2A44" stroke-width="2.5" stroke-dasharray="4 4" />
-        </svg>
-        <span>Shortcuts: 1–6 task, B break, S silence</span>
-      </div>
-    </section>
-
-    <!-- 5 & 6. RESULT & REVIEW SCREEN -->
-    <section id="screen-result" class="screen" aria-labelledby="result-heading">
-      <div class="window-frame" aria-hidden="true">
-        <div class="window-sky" data-stage="night">
-          <svg class="sky-stars" viewBox="0 0 600 120" preserveAspectRatio="none">
-            <circle cx="52" cy="24" r="2" fill="#FFFDF7" />
-            <circle cx="150" cy="18" r="1.5" fill="#FFFDF7" />
-            <circle cx="240" cy="30" r="2" fill="#FFFDF7" />
-            <circle cx="380" cy="18" r="1.8" fill="#FFFDF7" />
-            <circle cx="490" cy="26" r="2" fill="#FFFDF7" />
-          </svg>
-          <div class="sky-orb" style="top:16px;left:78%;"></div>
-          <div class="window-mullion-v"></div>
-          <div class="window-mullion-h"></div>
-          <div class="window-hud">
-            <span class="clock-pill">10:00 PM</span>
-            <span class="sky-line">Aaand it's 10 PM</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="paper-sheet">
-        <div class="plan-header">
-          <h2 id="result-heading">Aaand it's 10 PM</h2>
-          <span id="result-source-badge" class="badge sample">Sample</span>
-        </div>
-
-        <div class="score-hero">
-          <div class="score-box">
-            <div id="final-score" class="score-num">0</div>
-            <div style="font-weight:700;font-size:0.9rem;">out of 100</div>
-          </div>
-          <div>
-            <h3 id="ending-title" style="font-size:1.5rem;margin-bottom:4px;">Calm finisher</h3>
-            <p id="ending-msg" style="margin:0;color:var(--ink-soft);"></p>
-          </div>
-        </div>
-
-        <div id="breakdown-grid" class="breakdown-grid"></div>
-
-        <div class="result-lists">
-          <div class="list-box">
-            <h3>✓ Got done</h3>
-            <ul id="done-list"></ul>
-          </div>
-          <div class="list-box">
-            <h3>○ Slipped</h3>
-            <ul id="slipped-list"></ul>
-          </div>
-        </div>
-
-        <div class="review-box">
-          <div class="plan-header" style="margin-bottom:8px;">
-            <h3 style="font-size:1.25rem;">Review</h3>
-            <span id="review-badge" class="badge">Loading…</span>
-          </div>
-          <div id="review-notice" class="inline-msg info hidden" role="status"></div>
-          <p id="review-loading" style="margin:6px 0;">Looking back at your evening…</p>
-          <div id="review-content" class="hidden">
-            <ul id="review-obs" class="review-obs"></ul>
-            <p style="font-weight:700;margin:8px 0 4px;">Suggested order:</p>
-            <div id="review-order" class="order-chips"></div>
-            <div class="sticky-note" style="margin-top:10px;">
-              <strong>For next time:</strong> <span id="review-tip"></span>
-            </div>
-          </div>
-        </div>
-
-        <div class="start-actions" style="margin-top:18px;">
-          <button id="btn-replay" type="button" class="btn btn-primary">Replay this evening</button>
-          <button id="btn-new" type="button" class="btn">New evening</button>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <!-- Pause overlay -->
-  <div id="pause-overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pause-title">
-    <div class="overlay-card">
-      <h2 id="pause-title" style="margin-bottom:8px;">Clock paused</h2>
-      <p id="pause-reason" style="margin:0 0 16px;color:var(--ink-soft);">Take a breath. Your evening is waiting.</p>
-      <button id="btn-resume" type="button" class="btn btn-primary" style="width:100%;">Resume evening</button>
-    </div>
-  </div>
-
-  <script>
     (() => {
       "use strict";
 
@@ -1290,6 +54,8 @@
         rafId: null,
         lastSkyStage: "afternoon",
         lowEnergyWarned: false,
+        focusTask: null,
+        focusMin: 0,
         reviewCache: null
       };
 
@@ -1394,14 +160,11 @@
         startMsg.classList.remove("hidden");
       }
 
-      $("btn-sample").addEventListener("click", () => {
-        loadLevelIntoPlan(SAMPLE_LEVEL, "sample", "");
-      });
-
+      
       $("btn-build").addEventListener("click", async () => {
         const text = plateInput.value.trim();
         if (!text) {
-          showStartMsg("Write a line or two about tonight first, or tap \"Try a sample evening\".");
+          showStartMsg("Write a line or two about tonight first.");
           plateInput.focus();
           return;
         }
@@ -1432,7 +195,7 @@
           if (data && Array.isArray(data.tasks) && Array.isArray(data.pings)) {
             const source = data.source === "ai" ? "ai" : "sample";
             const notice = data.message || (data.rateLimited
-              ? "Hit a rate limit (429), so we loaded the sample evening."
+              ? "Hit a rate limit (429), so we loaded a backup level."
               : "");
             loadLevelIntoPlan({ tasks: data.tasks, pings: data.pings }, source, notice);
             return;
@@ -1441,13 +204,13 @@
           loadLevelIntoPlan(
             SAMPLE_LEVEL,
             "sample",
-            "Couldn't reach the AI builder, so we loaded the sample evening."
+            "Couldn't reach the AI builder, so we loaded a backup level."
           );
         } catch {
           loadLevelIntoPlan(
             SAMPLE_LEVEL,
             "sample",
-            "Couldn't reach the server, so we loaded the sample evening."
+            "Couldn't reach the server, so we loaded a backup level."
           );
         }
       });
@@ -1464,7 +227,7 @@
         state.reviewCache = null;
 
         const badge = $("plan-source-badge");
-        badge.textContent = source === "ai" ? "AI-built" : "Sample";
+        badge.textContent = source === "ai" ? "AI-built" : "Backup level";
         badge.className = `badge ${source === "ai" ? "ai" : "sample"}`;
 
         const noticeEl = $("plan-notice");
@@ -1582,10 +345,12 @@
         state.log = [];
         state.lastSkyStage = "afternoon";
         state.lowEnergyWarned = false;
+        state.focusTask = null;
+        state.focusMin = 0;
         state.reviewCache = null;
 
         const playBadge = $("play-source-badge");
-        playBadge.textContent = state.levelSource === "ai" ? "AI-built" : "Sample";
+        playBadge.textContent = state.levelSource === "ai" ? "AI-built" : "Backup level";
         playBadge.className = `badge ${state.levelSource === "ai" ? "ai" : "sample"}`;
 
         $("btn-silence").setAttribute("aria-pressed", "false");
@@ -1621,8 +386,19 @@
         if (isWorking && state.activeTaskId) {
           const task = state.tasks.find((t) => t.id === state.activeTaskId);
           if (task && !task.done) {
-            const speed = state.energy < LOW_ENERGY_THRESHOLD ? 0.5 : 1.0;
-            if (state.energy < LOW_ENERGY_THRESHOLD && !state.lowEnergyWarned) {
+            if (state.focusTask !== task.id) { state.focusTask = task.id; state.focusMin = 0; }
+            const wasInFocus = state.focusMin >= 45;
+            state.focusMin += step;
+            const nowInFocus = state.focusMin >= 45;
+            if (!wasInFocus && nowInFocus) {
+              addLog("deep_focus", task.title);
+              setReaction("Deep focus! 25% faster until you switch.");
+              playTone(660, 0.12, "triangle", 0.05);
+              renderSlips();
+            }
+            const lowEnergy = state.energy < LOW_ENERGY_THRESHOLD;
+            const speed = lowEnergy ? 0.5 : nowInFocus ? 1.25 : 1.0;
+            if (lowEnergy && !state.lowEnergyWarned) {
               state.lowEnergyWarned = true;
               setReaction("Reading the same line again...");
             }
@@ -1633,6 +409,8 @@
               task.done = true;
               task.late = state.clockMin > task.deadlineMin;
               state.activeTaskId = null;
+              state.focusTask = null;
+              state.focusMin = 0;
               addLog("finish", task.title);
               setReaction("One less thing.");
               playTone(580, 0.14, "triangle", 0.06);
@@ -1687,6 +465,7 @@
               p.status = "active";
               p.remaining = PING_WAIT_MIN;
               state.activePingIndex = i;
+              if (p.urgent) { navigator.vibrate?.(200); if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.body.animate([{transform:"translateX(-6px)"},{transform:"translateX(6px)"},{transform:"none"}],{duration:250,iterations:2}); }
               playTone(p.urgent ? 720 : 440, 0.12, p.urgent ? "square" : "sine", 0.04);
               renderPhone();
             }
@@ -1752,8 +531,12 @@
         $("mug-liquid").setAttribute("height", String(liqHeight));
 
         const active = state.tasks.find((t) => t.id === state.activeTaskId);
+        const isDeepFocus = active && state.focusTask === active.id && state.focusMin >= 45 && state.energy >= LOW_ENERGY_THRESHOLD;
+        let speedHint = "";
+        if (active && state.energy < LOW_ENERGY_THRESHOLD) speedHint = " · half speed";
+        else if (isDeepFocus) speedHint = " · Deep focus +25%";
         $("active-task-label").textContent = active
-          ? `Working: ${active.title}${state.energy < LOW_ENERGY_THRESHOLD ? " (half speed)" : ""}`
+          ? `Working: ${active.title}${speedHint}`
           : "Tap a slip to work";
 
         const pendingCount = state.pings.filter((p) => p.status === "pending").length;
@@ -1766,6 +549,7 @@
 
         state.tasks.forEach((task, idx) => {
           const isWorking = task.id === state.activeTaskId;
+          const isFocus = isWorking && state.focusTask === task.id && state.focusMin >= 45 && state.energy >= LOW_ENERGY_THRESHOLD;
           const isLate = !task.done && state.clockMin > task.deadlineMin;
           const pct = Math.min(100, Math.round((task.progress / task.minutes) * 100));
           const leftMin = Math.max(0, Math.ceil(task.minutes - task.progress));
@@ -1776,6 +560,7 @@
             "task-slip",
             task.mustDo ? "must" : "opt",
             isWorking ? "working" : "",
+            isFocus ? "in-focus" : "",
             task.done ? "done" : "",
             isLate ? "late" : ""
           ].filter(Boolean).join(" ");
@@ -1785,12 +570,18 @@
           let statusText = `${leftMin}m left`;
           if (task.done) statusText = task.late ? "Done — late (half)" : "Done — on time";
           else if (isLate) statusText = `${leftMin}m left · Late (half)`;
+          else if (isFocus) statusText = `${leftMin}m left · Focus +25%`;
           else if (isWorking) statusText = `${leftMin}m left · Working`;
+
+          const focusBadge = isFocus ? `<span class="slip-tag focus">● Focus</span>` : "";
 
           btn.innerHTML = `
             <div class="slip-top">
               <span class="slip-title">${idx + 1}. ${escapeHtml(task.title)}</span>
-              <span class="slip-tag ${task.mustDo ? "must" : "opt"}">${task.mustDo ? "★ Must-do" : "○ Optional"}</span>
+              <span class="slip-tags">
+                ${focusBadge}
+                <span class="slip-tag ${task.mustDo ? "must" : "opt"}">${task.mustDo ? "★ Must-do" : "○ Optional"}</span>
+              </span>
             </div>
             <div class="slip-meta">
               <span>due ${formatClock12(task.deadlineMin)}</span>
@@ -1815,10 +606,19 @@
         const pct = Math.min(100, Math.round((task.progress / task.minutes) * 100));
         const leftMin = Math.max(0, Math.ceil(task.minutes - task.progress));
         const isLate = !task.done && state.clockMin > task.deadlineMin;
+        const isFocus = state.focusTask === task.id && state.focusMin >= 45 && state.energy >= LOW_ENERGY_THRESHOLD;
+        el.classList.toggle("in-focus", isFocus);
         el.querySelector(".pencil-fill").style.width = `${pct}%`;
-        el.querySelector(".slip-status").textContent = isLate
-          ? `${leftMin}m left · Late (half)`
-          : `${leftMin}m left · Working`;
+        const focusLeft = Math.max(0, Math.ceil(45 - state.focusMin));
+        if (isLate) {
+          el.querySelector(".slip-status").textContent = `${leftMin}m left · Late (half)`;
+        } else if (isFocus) {
+          el.querySelector(".slip-status").textContent = `${leftMin}m left · Focus +25%`;
+        } else if (state.energy >= LOW_ENERGY_THRESHOLD && focusLeft > 0) {
+          el.querySelector(".slip-status").textContent = `${leftMin}m left · Working (focus in ${focusLeft}m)`;
+        } else {
+          el.querySelector(".slip-status").textContent = `${leftMin}m left · Working`;
+        }
       }
 
       function selectTask(taskId) {
@@ -1840,6 +640,8 @@
 
         if (state.screen !== "play") return;
         state.activeTaskId = taskId;
+        state.focusTask = taskId;
+        state.focusMin = 0;
         renderSlips();
         renderHud();
       }
@@ -1847,6 +649,8 @@
       // Break button
       $("btn-break").addEventListener("click", () => {
         if (state.paused || state.screen !== "play") return;
+        state.focusMin = 0;
+        state.focusTask = null;
         state.activeTaskId = null;
         state.energy = Math.min(100, state.energy + BREAK_ENERGY);
         state.lowEnergyWarned = false;
@@ -1927,6 +731,7 @@
           p.status = "replied";
           if (p.urgent) state.urgentHandled = true;
           addLog("reply", p.from, p.urgent);
+          state.focusMin = 0;
           setReaction(p.urgent ? "Good catch on the urgent ping." : "Replied. Back to it.");
           playTone(540, 0.08, "sine", 0.05);
           advanceClockBy(REPLY_COST, false);
@@ -2039,13 +844,68 @@
         return { title: "Long night", msg: "Tonight got away. Replay with a new order." };
       }
 
+      function showExtras(score) {
+        let best = 0;
+        try { best = Number(localStorage.getItem("dj-best")) || 0; } catch {}
+        try { localStorage.setItem("dj-best", String(Math.max(best, score))); } catch {}
+        let box = $("result-extras");
+        if (!box) {
+          box = document.createElement("div");
+          box.id = "result-extras";
+          box.className = "result-extras";
+          box.innerHTML = '<p style="margin:0;font-weight:700;"></p><button type="button" class="btn btn-small">Copy my result</button>';
+          $("result-source-badge").parentElement.after(box);
+        }
+        box.querySelector("p").textContent = score > best ? "New best!" : "Your best: " + best + "/100";
+        const copyBtn = box.querySelector("button");
+        copyBtn.textContent = "Copy my result";
+        copyBtn.onclick = (e) => {
+          navigator.clipboard?.writeText("I scored " + score + "/100 in Deadline Juggler. " + location.origin)
+            .then(() => (e.target.textContent = "Copied!"));
+        };
+      }
+
+      function renderTimeline() {
+        const list = $("run-timeline");
+        if (!list) return;
+        list.innerHTML = "";
+        const labels = {
+          work: "Started",
+          switch: "Switched to",
+          finish: "Finished",
+          break: "Took a break",
+          deep_focus: "Deep focus on",
+          reply: "Replied to",
+          ignore: "Ignored",
+          urgent_missed: "Missed urgent ping",
+          ping_expired: "Ping expired",
+          deadline_missed: "Deadline passed",
+          silence_on: "Phone silenced",
+          silence_off: "Phone unsilenced"
+        };
+        if (state.log.length === 0) {
+          list.innerHTML = `<li class="timeline-item"><span class="timeline-time">4:00 PM</span><span>Quiet evening — no actions logged.</span></li>`;
+          return;
+        }
+        state.log.slice(0, 18).forEach((entry) => {
+          const li = document.createElement("li");
+          li.className = `timeline-item ${entry.action === "urgent_missed" || entry.action === "deadline_missed" ? "alert" : ""}`;
+          const verb = labels[entry.action] || entry.action;
+          const detail = entry.task ? ` ${entry.task}` : "";
+          const urgentTag = entry.urgent && entry.action === "reply" ? " (urgent ✓)" : "";
+          li.innerHTML = `<span class="timeline-time">${escapeHtml(entry.time)}</span><span>${escapeHtml(verb + detail + urgentTag)}</span>`;
+          list.appendChild(li);
+        });
+      }
+
       function finishRun() {
         stopLoop();
         const score = computeScore();
+        showExtras(typeof score === "number" ? score : score.total);
         const ending = getEnding(score.total);
 
         const badge = $("result-source-badge");
-        badge.textContent = state.levelSource === "ai" ? "AI-built" : "Sample";
+        badge.textContent = state.levelSource === "ai" ? "AI-built" : "Backup level";
         badge.className = `badge ${state.levelSource === "ai" ? "ai" : "sample"}`;
 
         $("final-score").textContent = String(score.total);
@@ -2102,6 +962,7 @@
           });
         }
 
+        renderTimeline();
         showScreen("result");
         fetchReview(score);
       }
@@ -2234,6 +1095,3 @@
         showScreen("start");
       });
     })();
-  </script>
-</body>
-</html>
