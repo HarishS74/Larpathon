@@ -146,34 +146,64 @@
       padding: 16px;
     }
 
-    /* Title screen */
+    /* Avatars using public/player.svg & public/examiner.svg */
+    .avatar-img {
+      width: 140px;
+      height: 140px;
+      display: block;
+      object-fit: contain;
+    }
+
+    .sound-link {
+      background: transparent;
+      color: var(--cream);
+      border: 0;
+      padding: 6px 8px;
+      min-height: 36px;
+      font-size: 0.88rem;
+      font-weight: 400;
+      opacity: 0.85;
+    }
+    .sound-link:hover:not(:disabled) { opacity: 1; transform: none; text-decoration: underline; }
+
+    .vs-text {
+      font-family: var(--head);
+      font-size: 1.25rem;
+      color: var(--cream);
+      opacity: 0.7;
+      padding-bottom: 52px;
+    }
+
+    /* Title screen: open, calm, centred, no card */
     .title-screen {
       text-align: center;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 16px;
-      padding: 32px 24px;
+      justify-content: center;
+      gap: 24px;
+      padding: 48px 16px;
+      min-height: 70vh;
     }
 
     .title-screen h1 {
-      font-size: clamp(2.4rem, 9vw, 3.6rem);
-      color: var(--charcoal);
+      font-size: clamp(2.6rem, 9vw, 3.8rem);
+      color: var(--cream);
     }
 
     .title-avatars {
       display: flex;
-      align-items: flex-end;
+      align-items: center;
       justify-content: center;
-      gap: 24px;
-      margin: 8px 0;
+      gap: 16px;
     }
 
     .title-sub {
       margin: 0;
-      font-size: 1.08rem;
-      max-width: 440px;
-      color: var(--charcoal);
+      font-size: 1.15rem;
+      max-width: 360px;
+      color: var(--cream);
+      opacity: 0.9;
     }
 
     .round-preview {
@@ -346,8 +376,8 @@
 
     .avatar-wrap {
       position: relative;
-      width: 112px;
-      height: 112px;
+      width: 140px;
+      height: 140px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -699,11 +729,12 @@
     }
 
     /* 360px mobile */
-    @media (max-width: 440px) {
+    @media (max-width: 480px) {
       .app { padding: 12px 10px 32px; gap: 12px; }
       .card { padding: 16px; }
-      .avatar-wrap { width: 92px; height: 92px; }
-      .arena { gap: 10px; padding: 12px; }
+      .avatar-wrap, .avatar-img { width: 100px; height: 100px; }
+      .vs-text { padding-bottom: 0; }
+      .arena { gap: 8px; padding: 12px; }
       .actions button, .file-btn { width: 100%; }
       .title-avatars { gap: 12px; }
     }
@@ -730,26 +761,20 @@
       <span class="brand">Viva Boss</span>
       <div class="topbar-right">
         <span id="streak-chip" class="flame-chip" hidden>🔥 <span id="streak-val">0</span></span>
-        <span class="reward-chip">● <span id="coins-val">0</span> · ★ <span id="stars-val">0</span></span>
-        <button id="btn-sound" type="button" class="secondary small" aria-pressed="false">Sound off</button>
+        <span id="reward-chip" class="reward-chip" hidden>● <span id="coins-val">0</span> · ★ <span id="stars-val">0</span></span>
+        <button id="btn-sound" type="button" class="sound-link" aria-pressed="false">Sound off</button>
       </div>
     </header>
 
     <!-- 1. TITLE SCREEN -->
-    <section id="screen-title" class="card title-screen">
+    <section id="screen-title" class="title-screen">
       <h1>Viva Boss</h1>
-      <div class="title-avatars" aria-hidden="true">
-        <svg id="title-student" viewBox="0 0 100 100" width="96" height="96"></svg>
-        <svg id="title-examiner" viewBox="0 0 100 100" width="96" height="96"></svg>
+      <div class="title-avatars">
+        <img src="player.svg" alt="Student avatar" class="avatar-img" width="140" height="140" />
+        <span class="vs-text" aria-hidden="true">vs</span>
+        <img src="examiner.svg" alt="The Examiner owl avatar" class="avatar-img" width="140" height="140" />
       </div>
-      <p class="title-sub">You built it with AI. Now explain it to The Examiner across 15 questions and 5 rounds.</p>
-      <div class="round-preview" aria-hidden="true">
-        <span class="pill">Code 5</span>
-        <span class="pill">Problem 4</span>
-        <span class="pill">Flow 3</span>
-        <span class="pill">Sabotage 2</span>
-        <span class="pill">What-if 1</span>
-      </div>
+      <p class="title-sub">Can you explain your own code?</p>
       <button id="btn-start" type="button">Start fight</button>
     </section>
 
@@ -801,7 +826,7 @@
           </div>
           <div id="student-wrap" class="avatar-wrap">
             <span id="player-dmg" class="dmg-float" aria-hidden="true"></span>
-            <svg id="student-svg" viewBox="0 0 100 100" width="104" height="104"></svg>
+            <img id="student-svg" src="player.svg" alt="You" class="avatar-img" width="140" height="140" />
           </div>
         </div>
 
@@ -815,7 +840,7 @@
           </div>
           <div id="boss-wrap" class="avatar-wrap">
             <span id="boss-dmg" class="dmg-float" aria-hidden="true"></span>
-            <svg id="boss-svg" viewBox="0 0 100 100" width="104" height="104"></svg>
+            <img id="boss-svg" src="examiner.svg" alt="The Examiner" class="avatar-img" width="140" height="140" />
           </div>
         </div>
 
@@ -1125,6 +1150,9 @@
       // ---- UI Helpers ----
       function showScreen(id) {
         ["screen-title", "screen-load", "screen-fight", "screen-result"].forEach((s) => ($(s).hidden = s !== id));
+        const showRewards = id === "screen-fight" || id === "screen-result";
+        $("reward-chip").hidden = !showRewards;
+        if (!showRewards) $("streak-chip").hidden = true;
         window.scrollTo({ top: 0, behavior: "auto" });
       }
 
@@ -1144,8 +1172,10 @@
       }
 
       function renderAvatars() {
-        $("student-svg").innerHTML = studentSvg(state.studentMood);
-        $("boss-svg").innerHTML = examinerSvg(state.bossMood);
+        // Using public/player.svg and public/examiner.svg; reflect mood cleanly via CSS classes
+        const sw = $("student-wrap"), bw = $("boss-wrap");
+        if (sw) sw.dataset.mood = state.studentMood;
+        if (bw) bw.dataset.mood = state.bossMood;
       }
 
       function renderHud() {
@@ -1161,8 +1191,8 @@
         sc.hidden = state.streak < 2;
         $("streak-val").textContent = String(state.streak);
         const r = ROUNDS[state.roundIdx] || ROUNDS[0];
-        $("round-pill").textContent = `${r.name} ${Math.min(state.inRoundIdx + 1, r.count)}/${r.count}`;
-        $("overall-progress").textContent = `Question ${Math.min(state.overallNum, TOTAL_Q)} of ${TOTAL_Q}`;
+        $("round-pill").textContent = `${r.name} ${Math.min(state.inRoundIdx + 1, r.count)} of ${r.count}`;
+        $("overall-progress").textContent = `${Math.min(state.overallNum, TOTAL_Q)} of ${TOTAL_Q}`;
         renderAvatars();
       }
 
@@ -1274,7 +1304,7 @@
         setBusy(true);
         state.bossMood = "thinking";
         renderAvatars();
-        showStatus(`The Examiner is preparing ${r.name} questions…`, false);
+        showStatus("The Examiner is thinking...", false);
         try {
           const sec = activeSection();
           const d = await apiPost({
@@ -1293,7 +1323,7 @@
           state.roundQueue.forEach((q) => state.asked.push(q.question));
           showNextBatchQuestion();
         } catch (e) {
-          showStatus(e.message, true, () => loadRoundBatch(r));
+          showStatus(e.message || "Something broke. Try again.", true, () => loadRoundBatch(r));
         } finally {
           setBusy(false);
         }
@@ -1418,7 +1448,7 @@
           return;
         }
         setBusy(true);
-        showStatus("The Examiner is grading…", false);
+        showStatus("The Examiner is thinking...", false);
         const r = ROUNDS[state.roundIdx];
         const isSab = r.type === "sabotage";
 
@@ -1489,7 +1519,7 @@
           state.bossMood = "thinking";
           fb.className = "fb-box partial";
           fb.innerHTML = `<div class="fb-head">~ Partial (1/3) · Boss -${bDmg} · You -${pDmg} HP</div><div></div>`;
-          fb.lastChild.textContent = hint ? `${feedback} Hint: ${hint}` : (feedback || "Close — add one more detail.");
+          fb.lastChild.textContent = hint ? `Almost. Here's the missing bit: ${hint}` : (feedback || "Almost. Here's the missing bit.");
           $("boss-line").textContent = bossLine || "Close. Think about the missing step.";
           state.weakItems.push({ topic, code: codeRef, answer: modelAns || hint || "Review this part of your project." });
         } else {
@@ -1580,8 +1610,6 @@
       }
 
       // ---- Init & Events ----
-      $("title-student").innerHTML = studentSvg("happy");
-      $("title-examiner").innerHTML = examinerSvg("idle");
 
       $("btn-sound").addEventListener("click", () => {
         state.soundOn = !state.soundOn;

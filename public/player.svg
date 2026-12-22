@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="Student avatar">
+  <!-- Peacock circle backdrop -->
+  <circle cx="100" cy="100" r="82" fill="#377B8E"/>
+  <!-- Hoodie body -->
+  <path d="M40 166 C44 128, 66 116, 100 116 C134 116, 156 128, 160 166 C140 176, 60 176, 40 166 Z" fill="#2A2B31"/>
+  <!-- Hood drawstrings -->
+  <line x1="90" y1="138" x2="90" y2="159" stroke="#D1AD8D" stroke-width="5" stroke-linecap="round"/>
+  <line x1="110" y1="138" x2="110" y2="154" stroke="#D1AD8D" stroke-width="5" stroke-linecap="round"/>
+  <!-- Hood outer -->
+  <path d="M56 118 C54 66, 72 44, 100 44 C128 44, 146 66, 144 118 C134 134, 66 134, 56 118 Z" fill="#2A2B31"/>
+  <!-- Headphone band -->
+  <path d="M55 96 C54 44, 146 44, 145 96" fill="none" stroke="#F7EFE8" stroke-width="11" stroke-linecap="round"/>
+  <!-- Face -->
+  <ellipse cx="100" cy="104" rx="30" ry="31" fill="#D1AD8D"/>
+  <!-- Hair fringe -->
+  <path d="M68 94 C72 68, 128 68, 132 94 C120 92, 112 86, 106 78 C98 88, 84 94, 68 94 Z" fill="#2A2B31"/>
+  <!-- Visor / happy ^ ^ eyes -->
+  <rect x="74" y="94" width="52" height="18" rx="9" fill="#2A2B31"/>
+  <path d="M84 105 L91 99 L98 105" fill="none" stroke="#F7EFE8" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M104 105 L111 99 L118 105" fill="none" stroke="#F7EFE8" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Smile -->
+  <path d="M90 120 Q100 128 113 118" fill="none" stroke="#2A2B31" stroke-width="4" stroke-linecap="round"/>
+  <!-- Headphone ear cups -->
+  <rect x="47" y="88" width="17" height="30" rx="8.5" fill="#8F4F45"/>
+  <rect x="136" y="88" width="17" height="30" rx="8.5" fill="#8F4F45"/>
+</svg>

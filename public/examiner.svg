@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="Examiner owl avatar">
+  <!-- Tan circle backdrop -->
+  <circle cx="100" cy="100" r="82" fill="#D1AD8D"/>
+  <!-- Owl body -->
+  <path d="M56 42 L82 60 C94 56, 106 56, 118 60 L144 42 L148 94 C154 134, 134 166, 100 166 C66 166, 46 134, 52 94 Z" fill="#2A2B31"/>
+  <!-- Big cream eyes -->
+  <circle cx="81" cy="96" r="22" fill="#F7EFE8"/>
+  <circle cx="119" cy="96" r="22" fill="#F7EFE8"/>
+  <!-- Peacock irises -->
+  <circle cx="84" cy="96" r="10.5" fill="#377B8E"/>
+  <circle cx="116" cy="96" r="10.5" fill="#377B8E"/>
+  <!-- Pupils -->
+  <circle cx="84" cy="96" r="5" fill="#2A2B31"/>
+  <circle cx="116" cy="96" r="5" fill="#2A2B31"/>
+  <!-- Stern hazel brow -->
+  <path d="M56 68 L100 81 L144 68 L144 77 L100 91 L56 77 Z" fill="#8F4F45"/>
+  <!-- Hazel beak -->
+  <polygon points="92,107 108,107 100,126" fill="#8F4F45"/>
+  <!-- Chest feathers -->
+  <path d="M77 131 L85 138 L93 131" fill="none" stroke="#D1AD8D" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M107 131 L115 138 L123 131" fill="none" stroke="#D1AD8D" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M92 145 L100 152 L108 145" fill="none" stroke="#D1AD8D" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -8,7 +8,7 @@ if (fs.existsSync(envPath))
   }
 const api = require("./api/game.js");
 const root = path.join(__dirname, "public");
-const types = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript" };
+const types = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml" };
 http.createServer(async (req, res) => {
   const url = req.url.split("?")[0];
   if (url === "/api/game") {
