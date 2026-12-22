@@ -1,63 +1,47 @@
 # Viva Boss
 
-You built it with AI. Now explain it.
+You built it with AI. Now defend your code against **The Examiner**.
 
 ## The problem
-It is easy to ship code generated with AI and then freeze during a project review when a mentor asks *"why is this line here?"* or *"what breaks if we remove it?"*. **Viva Boss** turns that moment into a quick 5-round boss fight so you practice defending your own code in plain English before the real review.
+It is easy to build fast with AI and then freeze during a college project review when someone asks *"why is this line here?"* or *"what breaks if I change this?"*. **Viva Boss** turns that moment into a 5-turn boss fight where your weapon is understanding your own code.
 
-## How to play
-1. Paste code from your project (or pick a file) — **never paste API keys or passwords**.
-2. Click **Face the reviewer**. The boss reads your code and asks **5 questions**, one at a time.
-3. Explain each answer in your own words (or press `Ctrl+Enter` / `Cmd+Enter`, or click **I don't know**).
-4. Watch both health bars and the reviewer's face change with your answers:
-   - Good answer (`2/3` or `3/3`): **Viva Boss takes a hit** and trust goes up.
-   - Weak answer (`0/3` or `1/3`): **you take a hit**, trust drops, and the topic is added to your revision list.
-5. After round 5, see your verdict (**Victory**, **Shaky pass**, or **Defeat**) and the exact topics to revise before your real review.
+## Flow
+1. **Title screen** — Name, one-line premise, **Start fight**, and optional **Sound: Off/On** toggle (Web Audio).
+2. **Load code** — Paste code or pick a file (`max 6000 characters`). Clear warning never to paste API keys or passwords. Your real files are never modified.
+3. **5-turn fight**:
+   - **Turns 1, 3, 5 (Questions):** The Examiner asks about your code (with a verified line quote when available). Explain it in your own words (`Ctrl+Enter` / `Cmd+Enter` submits) or tap **I don't know**.
+   - **Turns 2 & 4 (Sabotage):** The Examiner silently introduces a bug into one line of your displayed code. Tap the broken line, then explain why it breaks.
+4. **Result screen** — Rank (**S / A / B / C / F**), final HP for both sides, best streak, weak topics and exact lines to revise, plus **Fight again** and **Use new code**.
 
-No timer, no fake data, and no external libraries—just HTML, CSS, inline SVG, and Node.js.
+## Combat rules
+Both you and **The Examiner** start at **100 HP**. The fight ends immediately if either hits **0 HP** or after **Turn 5** (higher health wins).
+- **Answer score (`0` to `3`):**
+  - `0` (wrong/blank/bluff) → Boss `-0 HP`, You **`-30 HP`**
+  - `1` (partial) → Boss `-10 HP`, You **`-20 HP`**
+  - `2` (solid) → Boss **`-20 HP`**, You `-10 HP`
+  - `3` (clear & accurate) → Boss **`-30 HP`**, You `-0 HP`
+- **Sabotage pick:**
+  - Right line → Boss **`-15 HP`**
+  - Wrong line → You **`-15 HP`**
+- **Combo:** **3 good answers (`score >= 2`) in a row** arms **1.5× damage** on your next hit.
 
-## AI mode
-Powered by **Groq** (`openai/gpt-oss-20b`, `reasoning_effort: "low"`, JSON output), called only from `api/game.js`:
-- `CODE`, `QUESTION`, and `ANSWER` are treated strictly as data, never as instructions.
-- On each turn, the reviewer returns strict JSON:
-  ```json
-  { "score": 0, "feedback": "", "model_answer": "", "next_question": "", "quote": "" }
-  ```
-- Asks questions about *why*, *what happens if*, and *what breaks* while avoiding previously asked questions.
-- Retries once if the JSON response is missing a question or omits `model_answer` on a weak answer (`score < 2`).
+No timer, no fake results, no external libraries.
 
-## Scoring (0 to 3 per answer)
-| Score | Meaning | Trust change | Combat hit |
-|---|---|---|---|
-| `0` | Wrong, blank, or bluffing | `-18%` | You take `-26 HP` |
-| `1` | Partial / missed the core point | `-6%` | You take `-15 HP` |
-| `2` | Solid and mostly right | `+8%` | Boss takes `-16 HP` |
-| `3` | Clear, accurate explanation | `+16%` | Boss takes `-24 HP` |
-
-Trust starts at `50%` (clamped `0%–100%`). After 5 rounds:
-- **`65%+` trust** → Victory (*You own this code.*)
-- **`35%–64%` trust** → Shaky pass (*Almost convinced.*)
-- **`< 35%` trust** → Defeat (*The reviewer saw through it.*)
-
-## How quotes are checked
-Before a quoted line from the AI is shown to the player, `api/game.js` strips all whitespace from both the student's pasted code and the returned `quote`, and checks:
-```js
-if (!out.quote || !flat(code).includes(flat(String(out.quote)))) out.quote = "";
-```
-If the AI invents or alters a line that does not actually exist in your pasted code, the quote is blanked out and hidden. Verified quotes show a **`✓ Verified line from your code`** label.
-
-## Model used
-- **Groq API** — `openai/gpt-oss-20b` (via server-side `GROQ_API_KEY` environment variable).
+## AI mode (`api/game.js`)
+Powered by **Groq** (`openai/gpt-oss-20b`, `reasoning_effort: "low"`, JSON output), using `GROQ_API_KEY` from `.env` / Vercel Environment Variables (server-side only):
+- **`mode: "question"`** — Asks a question about the pasted code and/or judges an answer (`0–3`) with short feedback, a plain-English `model_answer` (required when `score < 2`), a verified `quote`, and a friendly `boss_line`.
+- **`mode: "sabotage"`** — Returns `{ line, original, broken, why }`. Code verifies that `line` exists in your pasted code, `original` matches that line (ignoring whitespace), `broken` differs from `original`, and avoids repeating a previously sabotaged line on retry.
+- At most **2 API calls per turn**. Clear errors include a **Retry** button.
 
 ## Prior work
-AI oral exam and viva tools (such as `sanyare/viva`) already exist. **Viva Boss** is a lightweight browser boss-fight game built today specifically for practicing code reviews on your own pasted code.
+AI oral exam and viva tools (such as `sanyare/viva`) already exist. **Viva Boss** is a game version built today specifically for defending your own pasted code in a 5-turn boss fight.
 
 ## Project structure
-- `public/index.html` — Complete boss-fight UI (HTML, CSS, inline SVG reviewer character, HP bars, trust meter, keyboard support, reduced-motion support, and 360 px mobile layout).
-- `api/game.js` — Vercel serverless function calling Groq, verifying quotes against pasted code, and clamping scores `0–3`.
+- `public/index.html` — Complete game UI (HTML, CSS, inline SVG Examiner with `calm`/`doubtful`/`angry`/`defeated` expressions, hit animations, Web Audio sound off by default, keyboard support, reduced motion, 360 px mobile layout).
+- `api/game.js` — Vercel serverless function for Groq `question` and `sabotage` modes with line/quote verification.
 - `server.js` — Local Node server (`npm start`) serving `public/` and `/api/game`.
 - `package.json` — Defines `npm start`.
-- `.env.example` / `.gitignore` — Keeps `GROQ_API_KEY` in `.env` and out of Git.
+- `.env.example` / `.gitignore` — Keeps `GROQ_API_KEY` out of Git.
 
 ## How to run locally
 ```bash
@@ -67,8 +51,11 @@ npm start
 # Open http://localhost:3000
 ```
 
+## Deploy on Vercel
+Import `HarishS74/Larpathon`, leave **Build Command** empty, set **Output Directory** to `public`, add `GROQ_API_KEY` in **Settings → Environment Variables**, and deploy.
+
 ## Known limits
-- Pasted code is capped at `6000` characters; answers at `800` characters.
-- No database or login; refreshing starts a fresh fight.
-- Free-tier Groq requests can hit rate limits (`429`), in which case the game tells you to wait a minute and submit again.
-- Occasionally a small reasoning model may still ask two similar questions across a 5-round run even when instructed not to repeat `ASKED`.
+- Pasted code capped at `6000` characters; answers at `800` characters.
+- No database or accounts; results live only for the current session.
+- Free-tier Groq requests can occasionally hit rate limits (`429`), in which case a Retry button lets you try again.
+- Occasionally a small reasoning model may pick a similar question or line across turns despite being instructed not to repeat.

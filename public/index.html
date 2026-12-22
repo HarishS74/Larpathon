@@ -8,14 +8,14 @@
     :root {
       --bg: #17352b;
       --bg-deep: #0d221b;
-      --panel: #1f4639;
-      --line: #346957;
-      --ink: #f4f1e6;
-      --muted: #c8d9cf;
-      --gold: #ffd84d;
-      --gold-dark: #c9a116;
-      --good: #34c77b;
-      --bad: #ff6464;
+      --board: #1f4639;
+      --chalk-line: #3b725e;
+      --chalk: #f4f1e6;
+      --muted: #c7d9ce;
+      --yellow: #ffd84d;
+      --yellow-dark: #c79e10;
+      --red: #ff5a5f;
+      --green: #38c97e;
       --focus: 3px solid #ffd84d;
     }
 
@@ -25,70 +25,156 @@
       margin: 0;
       padding: 0;
       background: var(--bg);
-      color: var(--ink);
+      color: var(--chalk);
       font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       min-height: 100vh;
       overflow-x: hidden;
     }
 
     main {
-      max-width: 720px;
+      max-width: 740px;
       margin: 0 auto;
-      padding: 18px 14px 36px;
+      padding: 16px 12px 36px;
     }
 
     h1 {
-      font-size: clamp(2rem, 8vw, 2.75rem);
-      line-height: 1.08;
+      font-size: clamp(2.1rem, 8vw, 2.9rem);
+      line-height: 1.06;
       margin: 0;
       letter-spacing: -0.02em;
     }
 
     h2 {
-      font-size: clamp(1.2rem, 4.5vw, 1.45rem);
-      line-height: 1.3;
-      margin: 0 0 10px;
+      font-size: clamp(1.2rem, 4.5vw, 1.48rem);
+      line-height: 1.28;
+      margin: 0 0 8px;
     }
 
     h3 {
-      font-size: 1.08rem;
+      font-size: 1.06rem;
       margin: 0 0 8px;
     }
 
     [hidden] { display: none !important; }
+    :focus-visible { outline: var(--focus); outline-offset: 2px; }
 
-    :focus-visible {
-      outline: var(--focus);
-      outline-offset: 2px;
-    }
-
-    .card {
-      background: var(--panel);
-      border: 2px solid var(--line);
+    .chalk-card {
+      background: var(--board);
+      border: 2px solid var(--chalk-line);
       border-radius: 10px;
-      padding: 16px;
+      padding: 18px;
       box-shadow: 0 6px 0 var(--bg-deep);
     }
 
-    /* Header */
-    .hero {
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .brand-mini {
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      color: var(--chalk);
+    }
+
+    /* Buttons */
+    button {
+      font: 700 1rem system-ui, -apple-system, sans-serif;
+      min-height: 46px;
+      padding: 10px 18px;
+      border: 2px solid var(--bg-deep);
+      border-radius: 8px;
+      background: var(--yellow);
+      color: var(--bg-deep);
+      cursor: pointer;
+      box-shadow: 0 3px 0 var(--yellow-dark);
+      transition: transform 80ms ease;
+    }
+
+    button:hover:not(:disabled) { transform: translateY(-1px); }
+    button:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--yellow-dark); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    button.secondary {
+      background: var(--bg-deep);
+      color: var(--chalk);
+      border-color: var(--chalk-line);
+      box-shadow: 0 3px 0 #071410;
+    }
+
+    button.small {
+      min-height: 40px;
+      padding: 6px 12px;
+      font-size: 0.88rem;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+      align-items: center;
+    }
+
+    .hint {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    /* Title Screen */
+    .title-screen {
+      text-align: center;
+      padding: 28px 18px;
+    }
+
+    .title-portrait {
+      width: 112px;
+      height: 112px;
+      margin: 0 auto 14px;
+      border-radius: 16px;
+      background: var(--bg-deep);
+      border: 3px solid var(--chalk-line);
       display: flex;
       align-items: center;
-      gap: 14px;
-      margin-bottom: 16px;
+      justify-content: center;
     }
 
-    .hero-copy p {
-      margin: 4px 0 0;
+    .premise {
+      font-size: 1.1rem;
       color: var(--muted);
-      font-size: 1.02rem;
+      margin: 8px auto 18px;
+      max-width: 460px;
     }
 
-    /* Start */
-    .start-note {
-      margin: 0 0 12px;
-      color: var(--muted);
-      font-size: 0.96rem;
+    .title-rules {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+
+    .rule-chip {
+      font-size: 0.86rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1.5px solid var(--chalk-line);
+      background: var(--bg-deep);
+      color: var(--chalk);
+    }
+
+    /* Load Screen */
+    .warn-box {
+      background: #2f1818;
+      border: 2px solid var(--red);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 0.92rem;
+      margin-bottom: 12px;
     }
 
     .file-row {
@@ -105,34 +191,27 @@
       color: var(--muted);
       font-size: 0.92rem;
       min-height: 44px;
-      padding-top: 8px;
+      padding-top: 6px;
     }
 
     input[type="file"]::file-selector-button {
       background: var(--bg-deep);
-      color: var(--ink);
-      border: 2px solid var(--line);
+      color: var(--chalk);
+      border: 2px solid var(--chalk-line);
       border-radius: 6px;
       padding: 8px 12px;
       margin-right: 10px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
-      min-height: 40px;
-    }
-
-    .char-count {
-      font-size: 0.85rem;
-      color: var(--muted);
-      white-space: nowrap;
     }
 
     textarea {
       width: 100%;
       padding: 12px;
       border-radius: 8px;
-      border: 2px solid var(--line);
+      border: 2px solid var(--chalk-line);
       background: var(--bg-deep);
-      color: var(--ink);
+      color: var(--chalk);
       font: 14px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       resize: vertical;
     }
@@ -141,70 +220,43 @@
       font: 16px/1.45 system-ui, -apple-system, sans-serif;
     }
 
-    textarea::placeholder {
-      color: #8fa99b;
-    }
-
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 12px;
-      align-items: center;
-    }
-
-    button {
-      font: 700 1rem system-ui, -apple-system, sans-serif;
-      min-height: 46px;
-      padding: 10px 20px;
-      border: 2px solid var(--bg-deep);
-      border-radius: 8px;
-      background: var(--gold);
-      color: var(--bg-deep);
-      cursor: pointer;
-      box-shadow: 0 3px 0 var(--gold-dark);
-      transition: transform 80ms ease;
-    }
-
-    button:hover:not(:disabled) {
-      transform: translateY(-1px);
-    }
-
-    button:active:not(:disabled) {
-      transform: translateY(2px);
-      box-shadow: 0 1px 0 var(--gold-dark);
-    }
-
-    button:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-
-    button.secondary {
-      background: var(--bg-deep);
-      color: var(--ink);
-      border-color: var(--line);
-      box-shadow: 0 3px 0 #081511;
-    }
-
-    .hint {
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
+    textarea::placeholder { color: #8da89a; }
 
     /* Arena */
-    .round-bar {
+    .turn-bar {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       margin-bottom: 12px;
-      font-weight: 700;
     }
 
-    .round-pips {
+    .turn-title-group {
       display: flex;
-      gap: 6px;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-weight: 800;
+    }
+
+    .turn-badge {
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--yellow);
+      color: var(--bg-deep);
+    }
+
+    .turn-badge.sabotage {
+      background: var(--red);
+      color: #fff;
+    }
+
+    .turn-pips {
+      display: flex;
+      gap: 5px;
     }
 
     .pip {
@@ -212,47 +264,44 @@
       height: 8px;
       border-radius: 4px;
       background: var(--bg-deep);
-      border: 1px solid var(--line);
+      border: 1px solid var(--chalk-line);
     }
 
-    .pip.done-good { background: var(--good); border-color: var(--good); }
-    .pip.done-weak { background: var(--bad); border-color: var(--bad); }
-    .pip.current { background: var(--gold); border-color: var(--gold); }
+    .pip.current { background: var(--yellow); border-color: var(--yellow); }
+    .pip.good { background: var(--green); border-color: var(--green); }
+    .pip.weak { background: var(--red); border-color: var(--red); }
 
+    /* Health Bars */
     .arena {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-bottom: 14px;
+      gap: 10px;
+      margin-bottom: 12px;
     }
 
     .fighter-card {
       position: relative;
       background: var(--bg-deep);
-      border: 2px solid var(--line);
+      border: 2px solid var(--chalk-line);
       border-radius: 10px;
-      padding: 12px;
-      transition: border-color 180ms ease;
+      padding: 11px 12px;
     }
 
-    .fighter-card.boss {
-      border-color: var(--gold-dark);
-    }
+    .fighter-card.boss { border-color: var(--yellow-dark); }
 
-    .fighter-header {
+    .fighter-head {
       display: flex;
       justify-content: space-between;
       align-items: baseline;
-      gap: 6px;
-      margin-bottom: 6px;
-      font-weight: 700;
+      font-weight: 800;
       font-size: 0.94rem;
+      margin-bottom: 6px;
     }
 
     .hp-track {
       height: 16px;
       background: #071410;
-      border: 2px solid var(--line);
+      border: 2px solid var(--chalk-line);
       border-radius: 999px;
       overflow: hidden;
     }
@@ -261,34 +310,32 @@
       height: 100%;
       width: 100%;
       border-radius: 999px;
-      transition: width 320ms ease;
+      transition: width 360ms ease;
     }
 
-    .hp-fill.boss { background: var(--bad); }
-    .hp-fill.player { background: var(--good); }
+    .hp-fill.player { background: var(--green); }
+    .hp-fill.boss { background: var(--red); }
 
     .damage-pop {
       position: absolute;
-      top: 6px;
+      top: 4px;
       right: 10px;
-      font-weight: 800;
-      font-size: 1rem;
       padding: 2px 8px;
       border-radius: 6px;
-      background: var(--bad);
+      background: var(--red);
       color: #fff;
+      font-weight: 800;
+      font-size: 0.95rem;
       opacity: 0;
       pointer-events: none;
     }
 
-    .damage-pop.show {
-      animation: popUp 900ms ease-out forwards;
-    }
+    .damage-pop.show { animation: floatUp 950ms ease-out forwards; }
 
-    @keyframes popUp {
+    @keyframes floatUp {
       0% { opacity: 1; transform: translateY(0) scale(1); }
       70% { opacity: 1; transform: translateY(-18px) scale(1.1); }
-      100% { opacity: 0; transform: translateY(-28px) scale(0.95); }
+      100% { opacity: 0; transform: translateY(-30px) scale(0.95); }
     }
 
     @keyframes shake {
@@ -299,254 +346,307 @@
       80% { transform: translateX(4px); }
     }
 
-    .shake {
-      animation: shake 320ms ease-in-out;
-    }
+    .shake { animation: shake 320ms ease-in-out; }
+    .hit-flash { border-color: var(--red) !important; background: #2f1416 !important; }
 
-    .flash-bad {
-      border-color: var(--bad) !important;
-      background: #2f1515 !important;
-    }
-
-    .flash-good {
-      border-color: var(--good) !important;
-    }
-
-    /* Boss stage portrait + trust */
-    .boss-stage {
+    /* Examiner Stage */
+    .examiner-stage {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
       background: var(--bg-deep);
-      border: 2px solid var(--line);
+      border: 2px solid var(--chalk-line);
       border-radius: 10px;
-      padding: 12px 14px;
-      margin-bottom: 14px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
     }
 
-    .boss-face-wrap {
+    .examiner-face {
+      width: 78px;
+      height: 78px;
       flex-shrink: 0;
-      width: 82px;
-      height: 82px;
       border-radius: 10px;
       background: #142f26;
-      border: 2px solid var(--line);
+      border: 2px solid var(--chalk-line);
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: border-color 220ms ease;
     }
 
-    .boss-meta {
+    .examiner-copy {
       flex: 1;
       min-width: 0;
     }
 
-    .boss-name-row {
+    .examiner-meta {
       display: flex;
       flex-wrap: wrap;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
       gap: 6px;
       margin-bottom: 4px;
     }
 
-    .mood-pill {
-      font-size: 0.82rem;
-      font-weight: 700;
-      padding: 2px 8px;
+    .combo-pill {
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 2px 9px;
       border-radius: 999px;
-      border: 1.5px solid var(--line);
-      background: var(--panel);
-      color: var(--ink);
+      border: 1.5px solid var(--chalk-line);
+      background: var(--board);
+      color: var(--muted);
     }
 
-    .mood-pill.stern { border-color: var(--bad); color: #ffb3b3; }
-    .mood-pill.warm { border-color: var(--good); color: #b6f5d2; }
-    .mood-pill.neutral { border-color: var(--gold); color: var(--gold); }
-
-    meter#trust {
-      width: 100%;
-      height: 18px;
-      margin-top: 2px;
+    .combo-pill.armed {
+      background: var(--yellow);
+      color: var(--bg-deep);
+      border-color: var(--yellow);
     }
 
-    /* Feedback banner */
+    .boss-speech {
+      margin: 0;
+      font-style: italic;
+      color: var(--chalk);
+      font-size: 0.96rem;
+    }
+
+    /* Feedback Banner */
     .fb-banner {
       border-radius: 8px;
       padding: 10px 12px;
       margin-bottom: 12px;
-      border: 2px solid var(--line);
+      border: 2px solid var(--chalk-line);
       background: var(--bg-deep);
       font-size: 0.96rem;
     }
 
-    .fb-banner.good {
-      border-color: var(--good);
-      background: #103223;
-    }
+    .fb-banner.good { border-color: var(--green); background: #103223; }
+    .fb-banner.weak { border-color: var(--red); background: #331818; }
 
-    .fb-banner.weak {
-      border-color: var(--bad);
-      background: #331818;
-    }
-
-    .score-tag {
+    .score-pill {
       display: inline-block;
       font-weight: 800;
+      font-size: 0.85rem;
       padding: 1px 8px;
       border-radius: 5px;
       margin-right: 6px;
-      background: var(--gold);
+      background: var(--yellow);
       color: var(--bg-deep);
-      font-size: 0.88rem;
     }
 
-    .score-tag.good { background: var(--good); color: #072114; }
-    .score-tag.weak { background: var(--bad); color: #fff; }
+    .score-pill.good { background: var(--green); color: #072114; }
+    .score-pill.weak { background: var(--red); color: #fff; }
 
-    /* Quote */
-    .quote-wrap {
-      margin: 10px 0 12px;
-    }
-
+    /* Verified Quote */
+    .quote-wrap { margin: 10px 0 12px; }
     .quote-label {
       display: inline-block;
       font-size: 0.8rem;
       font-weight: 700;
-      color: var(--good);
+      color: var(--green);
       margin-bottom: 4px;
     }
 
     pre#quote {
       margin: 0;
       background: var(--bg-deep);
-      border: 1.5px solid var(--line);
-      border-left: 4px solid var(--gold);
-      padding: 10px 12px;
+      border: 1.5px solid var(--chalk-line);
+      border-left: 4px solid var(--yellow);
       border-radius: 6px;
+      padding: 10px 12px;
       white-space: pre-wrap;
       overflow-wrap: anywhere;
       font: 13.5px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     }
 
-    /* Status / Error line */
-    #err {
-      margin: 12px 0 0;
-      font-weight: 700;
-      color: var(--gold);
-      min-height: 1.4em;
+    /* Sabotage Code Picker */
+    .sabotage-lines {
+      background: var(--bg-deep);
+      border: 2px solid var(--chalk-line);
+      border-radius: 8px;
+      max-height: 310px;
+      overflow-y: auto;
+      margin: 10px 0 12px;
     }
 
-    #err.is-error {
-      color: #ff9e9e;
+    .code-line-btn {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+      min-height: 40px;
+      padding: 7px 10px;
+      border: 0;
+      border-bottom: 1px solid #1e4235;
+      border-radius: 0;
+      box-shadow: none;
+      background: transparent;
+      color: var(--chalk);
+      text-align: left;
+      font: 13.5px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      cursor: pointer;
     }
 
-    /* End Screen */
-    .end-hero {
+    .code-line-btn:hover:not(:disabled) {
+      background: #1a3f32;
+      transform: none;
+    }
+
+    .code-line-btn.right-pick {
+      background: #134029;
+      color: #caffdf;
+      border-left: 4px solid var(--green);
+    }
+
+    .code-line-btn.wrong-pick {
+      background: #42191c;
+      color: #ffc5c7;
+      border-left: 4px solid var(--red);
+    }
+
+    .line-num {
+      color: #84a595;
+      min-width: 28px;
+      text-align: right;
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    .line-code {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      flex: 1;
+    }
+
+    .diff-box {
+      background: var(--bg-deep);
+      border: 2px solid var(--chalk-line);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin: 10px 0 12px;
+      font: 13.5px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .diff-row {
+      padding: 4px 8px;
+      border-radius: 4px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .diff-row.orig { background: #103223; color: #b9f6d4; margin-bottom: 6px; }
+    .diff-row.brok { background: #3b1719; color: #ffc5c7; }
+
+    /* Error + Retry */
+    .error-bar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 16px;
-      padding: 14px;
-      border-radius: 10px;
-      border: 2px solid var(--line);
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 2px solid var(--yellow);
       background: var(--bg-deep);
+      font-weight: 700;
+    }
+
+    .error-bar.is-error {
+      border-color: var(--red);
+      color: #ffb8ba;
+    }
+
+    /* Result Screen */
+    .result-hero {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      background: var(--bg-deep);
+      border: 2px solid var(--chalk-line);
+      border-radius: 10px;
+      padding: 14px;
       margin-bottom: 14px;
     }
 
-    .end-hero.win { border-color: var(--good); }
-    .end-hero.shaky { border-color: var(--gold); }
-    .end-hero.lose { border-color: var(--bad); }
+    .result-hero.win { border-color: var(--green); }
+    .result-hero.lose { border-color: var(--red); }
+    .result-hero.draw { border-color: var(--yellow); }
 
-    .verdict-pill {
-      display: inline-block;
-      font-weight: 800;
-      font-size: 0.82rem;
-      padding: 2px 9px;
-      border-radius: 999px;
-      margin-bottom: 6px;
+    .rank-badge {
+      width: 68px;
+      height: 68px;
+      border-radius: 12px;
+      background: var(--yellow);
       color: var(--bg-deep);
-      background: var(--gold);
+      font-size: 2.3rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
     }
 
-    .verdict-pill.win { background: var(--good); }
-    .verdict-pill.lose { background: var(--bad); color: #fff; }
+    .rank-badge.win { background: var(--green); color: #062113; }
+    .rank-badge.lose { background: var(--red); color: #fff; }
 
-    .stats-row {
+    .stats-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .stat-box {
       background: var(--bg-deep);
-      border: 2px solid var(--line);
+      border: 2px solid var(--chalk-line);
       border-radius: 8px;
       padding: 10px;
       text-align: center;
     }
 
-    .stat-num {
-      font-size: 1.45rem;
-      font-weight: 800;
-      line-height: 1.1;
-    }
+    .stat-num { font-size: 1.45rem; font-weight: 900; line-height: 1.1; }
+    .stat-label { font-size: 0.82rem; color: var(--muted); }
 
-    .stat-label {
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    ul#weak {
-      margin: 8px 0 16px;
-      padding-left: 20px;
+    ul.revise-list {
+      margin: 8px 0 14px;
+      padding: 0;
+      list-style: none;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 9px;
     }
 
-    ul#weak li {
+    ul.revise-list li {
       background: var(--bg-deep);
-      border: 1.5px solid var(--line);
-      border-left: 4px solid var(--bad);
+      border: 1.5px solid var(--chalk-line);
+      border-left: 4px solid var(--red);
       border-radius: 6px;
       padding: 10px 12px;
-      list-style: none;
-      margin-left: -20px;
     }
 
-    ul#weak li.clean {
-      border-left-color: var(--good);
+    ul.revise-list li.clean { border-left-color: var(--green); }
+    .revise-title { font-weight: 700; margin-bottom: 3px; }
+    .revise-code {
+      font: 12.5px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: var(--yellow);
+      margin-bottom: 3px;
+      overflow-wrap: anywhere;
     }
+    .revise-ans { font-size: 0.92rem; color: var(--muted); }
 
-    .weak-q {
-      font-weight: 700;
-      margin-bottom: 4px;
-    }
-
-    .weak-a {
-      color: var(--muted);
-      font-size: 0.94rem;
-    }
-
-    /* 360px phone tweaks */
+    /* 360px phone layout */
     @media (max-width: 460px) {
-      main { padding: 12px 10px 28px; }
-      .card { padding: 12px; }
-      .hero { gap: 10px; }
+      main { padding: 10px 8px 28px; }
+      .chalk-card { padding: 12px; }
       .arena { grid-template-columns: 1fr; gap: 8px; }
-      .boss-stage { gap: 10px; padding: 10px; }
-      .boss-face-wrap { width: 68px; height: 68px; }
+      .examiner-face { width: 66px; height: 66px; }
       .actions button { width: 100%; }
-      .stats-row { grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+      .result-hero { justify-content: center; text-align: center; }
       .stat-num { font-size: 1.2rem; }
-      .end-hero { justify-content: center; text-align: center; }
     }
 
-    /* Respect reduced motion */
+    /* Reduced motion */
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: 0.01ms !important;
@@ -558,25 +658,36 @@
 </head>
 <body>
   <main>
-    <header class="hero">
-      <div class="boss-face-wrap" style="width:62px;height:62px;" aria-hidden="true">
-        <svg id="hero-boss-svg" viewBox="0 0 80 80" width="56" height="56"></svg>
-      </div>
-      <div class="hero-copy">
-        <h1>Viva Boss</h1>
-        <p>You built it with AI. Now explain it.</p>
-      </div>
-    </header>
+    <div class="topbar">
+      <span class="brand-mini">Viva Boss</span>
+      <button id="btn-sound" type="button" class="secondary small" aria-pressed="false">Sound: Off</button>
+    </div>
 
-    <!-- START SCREEN -->
-    <section id="start" class="card" aria-labelledby="start-label">
-      <p id="start-label" class="start-note">
-        Paste code from your project (or pick a file). The reviewer asks 5 questions.
-        Good answers hit the boss; weak answers hit you. Never paste keys or passwords.
-      </p>
+    <!-- 1. TITLE SCREEN -->
+    <section id="screen-title" class="chalk-card title-screen" aria-labelledby="title-heading">
+      <div class="title-portrait" aria-hidden="true">
+        <svg id="title-examiner-svg" viewBox="0 0 80 80" width="96" height="96"></svg>
+      </div>
+      <h1 id="title-heading">Viva Boss</h1>
+      <p class="premise">You built it with AI. Now defend your code against The Examiner.</p>
+      <div class="title-rules" aria-hidden="true">
+        <span class="rule-chip">5 turns</span>
+        <span class="rule-chip">Turns 2 &amp; 4: Sabotage</span>
+        <span class="rule-chip">3 in a row = 1.5× hit</span>
+        <span class="rule-chip">No timer</span>
+      </div>
+      <button id="btn-start-flow" type="button">Start fight</button>
+    </section>
+
+    <!-- 2. LOAD CODE SCREEN -->
+    <section id="screen-load" class="chalk-card" hidden aria-labelledby="load-heading">
+      <h2 id="load-heading">Bring your code</h2>
+      <div class="warn-box">
+        Paste code from your project or pick a file (max 6000 characters). <strong>Never paste API keys or passwords.</strong> Your real files are never changed.
+      </div>
       <div class="file-row">
         <input type="file" id="file" aria-label="Pick a code file" />
-        <span id="code-count" class="char-count">0 / 6000</span>
+        <span id="code-count" class="hint">0 / 6000</span>
       </div>
       <textarea
         id="code"
@@ -586,113 +697,138 @@
         placeholder="Paste at least a few lines of code you want to defend..."
       ></textarea>
       <div class="actions">
-        <button id="go" type="button">Face the reviewer</button>
+        <button id="btn-begin" type="button">Face The Examiner</button>
+        <button id="btn-back-title" type="button" class="secondary">Back</button>
       </div>
     </section>
 
-    <!-- FIGHT SCREEN -->
-    <section id="play" class="card" hidden aria-label="Viva boss fight">
-      <div class="round-bar">
-        <span id="round-label">Round 1 of 5</span>
-        <div id="round-pips" class="round-pips" aria-hidden="true"></div>
+    <!-- 3. FIGHT SCREEN -->
+    <section id="screen-fight" class="chalk-card" hidden aria-label="Boss fight arena">
+      <div class="turn-bar">
+        <div class="turn-title-group">
+          <span id="turn-label">Turn 1 of 5</span>
+          <span id="turn-badge" class="turn-badge">Question</span>
+        </div>
+        <div id="turn-pips" class="turn-pips" aria-hidden="true"></div>
       </div>
 
       <div class="arena">
         <div id="player-card" class="fighter-card">
           <div id="player-pop" class="damage-pop" aria-hidden="true"></div>
-          <div class="fighter-header">
-            <span>You</span>
+          <div class="fighter-head">
+            <span>You (Student)</span>
             <span id="player-hp-text">100 HP</span>
           </div>
-          <div class="hp-track" role="progressbar" aria-label="Your health" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" id="player-hp-bar">
+          <div id="player-hp-bar" class="hp-track" role="progressbar" aria-label="Your health" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
             <div id="player-hp-fill" class="hp-fill player" style="width:100%"></div>
           </div>
         </div>
 
         <div id="boss-card" class="fighter-card boss">
           <div id="boss-pop" class="damage-pop" aria-hidden="true"></div>
-          <div class="fighter-header">
-            <span>Viva Boss</span>
+          <div class="fighter-head">
+            <span>The Examiner</span>
             <span id="boss-hp-text">100 HP</span>
           </div>
-          <div class="hp-track" role="progressbar" aria-label="Boss health" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" id="boss-hp-bar">
+          <div id="boss-hp-bar" class="hp-track" role="progressbar" aria-label="Boss health" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
             <div id="boss-hp-fill" class="hp-fill boss" style="width:100%"></div>
           </div>
         </div>
       </div>
 
-      <div class="boss-stage">
-        <div id="boss-face-box" class="boss-face-wrap" aria-hidden="true">
-          <svg id="boss-svg" viewBox="0 0 80 80" width="74" height="74"></svg>
+      <div class="examiner-stage">
+        <div class="examiner-face" aria-hidden="true">
+          <svg id="boss-svg" viewBox="0 0 80 80" width="70" height="70"></svg>
         </div>
-        <div class="boss-meta">
-          <div class="boss-name-row">
-            <label for="trust"><strong>Reviewer's trust:</strong> <span id="trust-pct">50%</span></label>
-            <span id="boss-mood" class="mood-pill neutral">Testing you</span>
+        <div class="examiner-copy">
+          <div class="examiner-meta">
+            <strong id="boss-mood-label">Calm</strong>
+            <span id="combo-pill" class="combo-pill">Streak: 0 / 3</span>
           </div>
-          <meter id="trust" min="0" max="100" low="35" high="65" optimum="100" value="50"></meter>
+          <p id="boss-line" class="boss-speech">“Let’s see if you actually read what you submitted.”</p>
         </div>
       </div>
 
       <div id="fb" class="fb-banner" aria-live="polite" hidden></div>
 
-      <h2 id="q"></h2>
-      <div id="quote-wrap" class="quote-wrap" hidden>
-        <span class="quote-label">✓ Verified line from your code</span>
-        <pre id="quote"></pre>
+      <!-- Question panel -->
+      <div id="question-panel" hidden>
+        <h2 id="q-text"></h2>
+        <div id="quote-wrap" class="quote-wrap" hidden>
+          <span class="quote-label">✓ Verified line from your code</span>
+          <pre id="quote"></pre>
+        </div>
       </div>
 
-      <textarea
-        id="ans"
-        rows="4"
-        maxlength="800"
-        aria-label="Your answer"
-        placeholder="Explain it in your own words..."
-      ></textarea>
-      <div class="actions">
-        <button id="send" type="button">Answer</button>
-        <button id="idk" type="button" class="secondary">I don't know</button>
-        <span class="hint">Ctrl+Enter to submit</span>
+      <!-- Sabotage panel -->
+      <div id="sabotage-panel" hidden>
+        <h2 id="sab-heading">Sabotage! Tap the line The Examiner broke.</h2>
+        <div id="sab-lines" class="sabotage-lines" role="group" aria-label="Code lines — tap the broken line"></div>
+        <div id="sab-diff" class="diff-box" hidden>
+          <div class="diff-row orig" id="sab-orig"></div>
+          <div class="diff-row brok" id="sab-brok"></div>
+        </div>
+      </div>
+
+      <!-- Answer input -->
+      <div id="answer-panel" hidden>
+        <textarea
+          id="ans"
+          rows="4"
+          maxlength="800"
+          aria-label="Your answer"
+          placeholder="Explain it in your own words..."
+        ></textarea>
+        <div class="actions">
+          <button id="btn-answer" type="button">Answer</button>
+          <button id="btn-idk" type="button" class="secondary">I don’t know</button>
+          <span class="hint">Ctrl+Enter to submit</span>
+        </div>
       </div>
     </section>
 
-    <!-- END SCREEN -->
-    <section id="end" class="card" hidden aria-labelledby="verdict">
-      <div id="end-hero" class="end-hero">
-        <div class="boss-face-wrap" style="width:86px;height:86px;" aria-hidden="true">
-          <svg id="end-boss-svg" viewBox="0 0 80 80" width="78" height="78"></svg>
+    <!-- 4. RESULT SCREEN -->
+    <section id="screen-result" class="chalk-card" hidden aria-labelledby="res-title">
+      <div id="result-hero" class="result-hero">
+        <div class="examiner-face" style="width:76px;height:76px;" aria-hidden="true">
+          <svg id="end-boss-svg" viewBox="0 0 80 80" width="68" height="68"></svg>
         </div>
-        <div>
-          <span id="verdict-pill" class="verdict-pill">Result</span>
-          <h2 id="verdict" style="margin:0;"></h2>
-          <p id="verdict-sub" style="margin:4px 0 0;color:var(--muted);"></p>
+        <div id="rank-badge" class="rank-badge">A</div>
+        <div style="flex:1;min-width:160px;">
+          <h2 id="res-title" style="margin:0;">You defeated The Examiner!</h2>
+          <p id="res-sub" style="margin:4px 0 0;color:var(--muted);"></p>
         </div>
       </div>
 
-      <div class="stats-row">
-        <div class="stat-box">
-          <div id="stat-trust" class="stat-num">50%</div>
-          <div class="stat-label">Trust</div>
-        </div>
+      <div class="stats-grid">
         <div class="stat-box">
           <div id="stat-player" class="stat-num">100</div>
           <div class="stat-label">Your HP</div>
         </div>
         <div class="stat-box">
-          <div id="stat-boss" class="stat-num">100</div>
+          <div id="stat-boss" class="stat-num">0</div>
           <div class="stat-label">Boss HP</div>
+        </div>
+        <div class="stat-box">
+          <div id="stat-streak" class="stat-num">0</div>
+          <div class="stat-label">Best streak</div>
         </div>
       </div>
 
-      <h3>Revise these before your review</h3>
-      <ul id="weak"></ul>
+      <h3>Revise these before your real review</h3>
+      <ul id="revise-list" class="revise-list"></ul>
 
       <div class="actions">
-        <button id="retry" type="button">Try again</button>
+        <button id="btn-fight-again" type="button">Fight again</button>
+        <button id="btn-new-code" type="button" class="secondary">Use new code</button>
       </div>
     </section>
 
-    <p id="err" role="alert" aria-live="assertive"></p>
+    <!-- STATUS / ERROR BAR -->
+    <div id="status-bar" class="error-bar" hidden role="alert" aria-live="assertive">
+      <span id="status-text"></span>
+      <button id="btn-retry" type="button" class="small" hidden>Retry</button>
+    </div>
   </main>
 
   <script>
@@ -701,128 +837,586 @@
 
       const $ = (id) => document.getElementById(id);
 
-      let code = "";
-      let q = "";
-      let asked = [];
-      let trust = 50;
-      let playerHp = 100;
-      let bossHp = 100;
-      let weak = [];
-      let results = []; // "good" | "weak" per round
-      let n = 0;
+      const TOTAL_TURNS = 5;
+      const SABOTAGE_TURNS = new Set([2, 4]);
+      const BOSS_DMG = [0, 10, 20, 30];
+      const PLAYER_DMG = [30, 20, 10, 0];
+      const SABOTAGE_DMG = 15;
 
-      // Render reviewer SVG portrait matching trust level
-      function bossSvgMarkup(t) {
+      const state = {
+        code: "",
+        lines: [],
+        turn: 0,           // 1..5
+        playerHp: 100,
+        bossHp: 100,
+        streak: 0,
+        bestStreak: 0,
+        comboArmed: false, // true when 3 good answers in a row -> next hit 1.5x
+        mood: "calm",      // calm | doubtful | angry | defeated
+        bossLine: "Let’s see if you actually read what you submitted.",
+        asked: [],
+        usedSabLines: [],
+        currentQuestion: "",
+        currentQuote: "",
+        currentSabotage: null, // { line, original, broken, why }
+        sabPhase: "pick",      // "pick" | "explain"
+        turnResults: [],       // "good" | "weak"
+        weakItems: [],         // { title, code, answer }
+        busy: false,
+        soundOn: false,
+        retryAction: null
+      };
+
+      // ---- Web Audio (off by default) ----
+      let audioCtx = null;
+      function sfx(kind) {
+        if (!state.soundOn) return;
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          const now = audioCtx.currentTime;
+          const tone = (freq, dur, type = "sine", vol = 0.05, delay = 0) => {
+            const osc = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.value = freq;
+            g.gain.setValueAtTime(vol, now + delay);
+            g.gain.exponentialRampToValueAtTime(0.0001, now + delay + dur);
+            osc.connect(g);
+            g.connect(audioCtx.destination);
+            osc.start(now + delay);
+            osc.stop(now + delay + dur);
+          };
+          if (kind === "tap") tone(420, 0.05, "sine", 0.04);
+          else if (kind === "bossHit") { tone(190, 0.12, "triangle", 0.08); tone(380, 0.1, "sine", 0.05, 0.04); }
+          else if (kind === "playerHit") { tone(150, 0.18, "sawtooth", 0.05); tone(110, 0.14, "sawtooth", 0.04, 0.06); }
+          else if (kind === "combo") { tone(523, 0.09, "triangle", 0.06); tone(659, 0.09, "triangle", 0.06, 0.08); tone(784, 0.14, "triangle", 0.07, 0.16); }
+          else if (kind === "sabotage") { tone(330, 0.1, "square", 0.04); tone(260, 0.14, "square", 0.04, 0.1); }
+          else if (kind === "win") { tone(523, 0.12, "triangle", 0.06); tone(659, 0.12, "triangle", 0.06, 0.1); tone(784, 0.24, "triangle", 0.07, 0.2); }
+          else if (kind === "lose") { tone(280, 0.16, "sawtooth", 0.04); tone(220, 0.24, "sawtooth", 0.04, 0.14); }
+        } catch {}
+      }
+
+      // ---- Inline SVG Examiner ----
+      function examinerSvg(mood) {
+        let rim = "#ffd84d";
         let brows = "";
+        let eyes = "";
         let mouth = "";
-        let accent = "#ffd84d";
-        let cheeks = "";
-        let eyeY = 38;
-        let pupilR = 3.2;
+        let extra = "";
 
-        if (t < 35) {
-          // Stern / unconvinced
-          accent = "#ff6464";
-          brows = `<path d="M22 27 L35 32 M58 27 L45 32" stroke="#17352b" stroke-width="3.5" stroke-linecap="round"/>`;
-          mouth = `<path d="M30 56 Q40 48 50 56" fill="none" stroke="#17352b" stroke-width="3.2" stroke-linecap="round"/>`;
-          pupilR = 2.8;
-        } else if (t < 65) {
-          // Skeptical / testing you (one brow raised)
-          accent = "#ffd84d";
-          brows = `<path d="M22 30 Q29 27 35 30 M45 26 Q51 22 58 27" stroke="#17352b" stroke-width="3.2" stroke-linecap="round" fill="none"/>`;
-          mouth = `<path d="M31 54 L49 52" fill="none" stroke="#17352b" stroke-width="3" stroke-linecap="round"/>`;
-        } else if (t < 82) {
-          // Warming up / impressed
-          accent = "#34c77b";
-          brows = `<path d="M22 28 Q29 24 35 28 M45 28 Q51 24 58 28" stroke="#17352b" stroke-width="3" stroke-linecap="round" fill="none"/>`;
-          mouth = `<path d="M30 52 Q40 60 50 52" fill="none" stroke="#17352b" stroke-width="3.2" stroke-linecap="round"/>`;
+        if (mood === "calm") {
+          rim = "#38c97e";
+          brows = `<path d="M22 29 Q29 26 35 29 M45 29 Q51 26 58 29" stroke="#17352b" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+          eyes = `<circle cx="28" cy="38" r="3" fill="#17352b"/><circle cx="52" cy="38" r="3" fill="#17352b"/>`;
+          mouth = `<path d="M31 54 Q40 58 49 54" stroke="#17352b" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+        } else if (mood === "doubtful") {
+          rim = "#ffd84d";
+          brows = `<path d="M22 30 Q29 27 35 30 M45 25 Q52 21 58 27" stroke="#17352b" stroke-width="3.2" fill="none" stroke-linecap="round"/>`;
+          eyes = `<circle cx="28" cy="38" r="3" fill="#17352b"/><circle cx="52" cy="38" r="3" fill="#17352b"/>`;
+          mouth = `<path d="M32 55 L49 52" stroke="#17352b" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+        } else if (mood === "angry") {
+          rim = "#ff5a5f";
+          brows = `<path d="M21 26 L36 32 M59 26 L44 32" stroke="#17352b" stroke-width="3.8" stroke-linecap="round"/>`;
+          eyes = `<circle cx="28" cy="38" r="2.7" fill="#17352b"/><circle cx="52" cy="38" r="2.7" fill="#17352b"/>`;
+          mouth = `<path d="M30 57 Q40 49 50 57" stroke="#17352b" stroke-width="3.4" fill="none" stroke-linecap="round"/>`;
         } else {
-          // Won over / full approval
-          accent = "#34c77b";
-          brows = `<path d="M22 26 Q29 21 35 26 M45 26 Q51 21 58 26" stroke="#17352b" stroke-width="3" stroke-linecap="round" fill="none"/>`;
-          mouth = `<path d="M28 51 Q40 64 52 51 Z" fill="#17352b"/>`;
-          cheeks = `<circle cx="24" cy="48" r="4" fill="#ff9e9e" opacity="0.55"/><circle cx="56" cy="48" r="4" fill="#ff9e9e" opacity="0.55"/>`;
+          // defeated
+          rim = "#38c97e";
+          brows = `<path d="M22 27 Q28 22 34 26 M46 26 Q52 22 58 27" stroke="#17352b" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+          eyes = `<path d="M24 34 L32 42 M32 34 L24 42 M48 34 L56 42 M56 34 L48 42" stroke="#17352b" stroke-width="2.8" stroke-linecap="round"/>`;
+          mouth = `<path d="M32 55 Q36 52 40 55 Q44 58 48 55" stroke="#17352b" stroke-width="2.8" fill="none" stroke-linecap="round"/>`;
+          extra = `<circle cx="62" cy="20" r="3" fill="#ffd84d"/><circle cx="18" cy="22" r="2.4" fill="#ffd84d"/>`;
         }
 
         return `
-          <circle cx="40" cy="40" r="34" fill="#f4f1e6" stroke="${accent}" stroke-width="4"/>
+          <circle cx="40" cy="40" r="34" fill="#f4f1e6" stroke="${rim}" stroke-width="4"/>
           <path d="M12 34 C14 14, 66 14, 68 34 C60 22, 20 22, 12 34 Z" fill="#17352b"/>
           <rect x="20" y="31" width="16" height="12" rx="3" fill="none" stroke="#17352b" stroke-width="2.5"/>
           <rect x="44" y="31" width="16" height="12" rx="3" fill="none" stroke="#17352b" stroke-width="2.5"/>
           <line x1="36" y1="37" x2="44" y2="37" stroke="#17352b" stroke-width="2.5"/>
           ${brows}
-          <circle cx="28" cy="${eyeY}" r="${pupilR}" fill="#17352b"/>
-          <circle cx="52" cy="${eyeY}" r="${pupilR}" fill="#17352b"/>
-          ${cheeks}
+          ${eyes}
           <path d="M40 41 L38 47 L42 47" fill="none" stroke="#17352b" stroke-width="2" stroke-linejoin="round"/>
           ${mouth}
+          ${extra}
         `;
       }
 
-      function moodInfo(t) {
-        if (t < 35) return { text: "Unconvinced", cls: "stern" };
-        if (t < 65) return { text: "Testing you", cls: "neutral" };
-        if (t < 82) return { text: "Warming up", cls: "warm" };
-        return { text: "Impressed", cls: "warm" };
+      const MOOD_LABEL = {
+        calm: "Calm",
+        doubtful: "Doubtful",
+        angry: "Angry",
+        defeated: "Defeated"
+      };
+
+      function showScreen(name) {
+        ["screen-title", "screen-load", "screen-fight", "screen-result"].forEach((id) => {
+          $(id).hidden = id !== name;
+        });
+        window.scrollTo({ top: 0, behavior: "auto" });
       }
 
-      function renderFace(svgId, t) {
-        $(svgId).innerHTML = bossSvgMarkup(t);
-      }
-
-      function renderPips() {
-        const box = $("round-pips");
-        box.innerHTML = "";
-        for (let i = 0; i < 5; i++) {
-          const span = document.createElement("span");
-          span.className = "pip";
-          if (i < results.length) span.classList.add(results[i] === "good" ? "done-good" : "done-weak");
-          else if (i === n) span.classList.add("current");
-          box.appendChild(span);
+      function showStatus(text, isError = false, retryFn = null) {
+        const bar = $("status-bar");
+        if (!text) {
+          bar.hidden = true;
+          state.retryAction = null;
+          return;
         }
-        $("round-label").textContent = n < 5 ? `Round ${n + 1} of 5` : "Final Round";
+        $("status-text").textContent = text;
+        bar.classList.toggle("is-error", isError);
+        const btn = $("btn-retry");
+        state.retryAction = retryFn;
+        btn.hidden = !retryFn;
+        bar.hidden = false;
       }
 
-      function renderArena() {
-        $("player-hp-text").textContent = `${playerHp} HP`;
-        $("boss-hp-text").textContent = `${bossHp} HP`;
-        $("player-hp-fill").style.width = `${playerHp}%`;
-        $("boss-hp-fill").style.width = `${bossHp}%`;
-        $("player-hp-bar").setAttribute("aria-valuenow", String(playerHp));
-        $("boss-hp-bar").setAttribute("aria-valuenow", String(bossHp));
-        $("trust").value = trust;
-        $("trust-pct").textContent = `${trust}%`;
-        const mood = moodInfo(trust);
-        const moodEl = $("boss-mood");
-        moodEl.textContent = mood.text;
-        moodEl.className = `mood-pill ${mood.cls}`;
-        renderFace("boss-svg", trust);
-        renderPips();
+      function setBusy(b) {
+        state.busy = b;
+        ["btn-begin", "btn-answer", "btn-idk", "btn-retry"].forEach((id) => {
+          if ($(id)) $(id).disabled = b;
+        });
+        document.querySelectorAll(".code-line-btn").forEach((el) => {
+          if (state.sabPhase === "pick") el.disabled = b;
+        });
       }
 
-      function triggerHit(target, amount) {
+      function triggerHit(target, dmg) {
+        if (dmg <= 0) return;
         const card = $(target === "boss" ? "boss-card" : "player-card");
         const pop = $(target === "boss" ? "boss-pop" : "player-pop");
-        const flashCls = target === "boss" ? "flash-bad" : "flash-bad";
-        pop.textContent = `-${amount} HP`;
+        pop.textContent = `-${dmg} HP`;
         pop.classList.remove("show");
-        card.classList.remove("shake", flashCls);
+        card.classList.remove("shake", "hit-flash");
         void card.offsetWidth;
         pop.classList.add("show");
-        card.classList.add("shake", flashCls);
-        setTimeout(() => card.classList.remove(flashCls), 550);
+        card.classList.add("shake", "hit-flash");
+        setTimeout(() => card.classList.remove("hit-flash"), 560);
       }
 
-      function setStatus(text, isError = false) {
-        const el = $("err");
-        el.textContent = text;
-        el.classList.toggle("is-error", isError);
+      function applyCombo(baseDmg) {
+        if (baseDmg <= 0 || !state.comboArmed) return { dmg: baseDmg, boosted: false };
+        state.comboArmed = false;
+        return { dmg: Math.round(baseDmg * 1.5), boosted: true };
       }
 
-      // Initialize hero portrait
-      renderFace("hero-boss-svg", 50);
+      function updateStreak(good) {
+        if (good) {
+          state.streak += 1;
+          if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+          if (state.streak >= 3 && !state.comboArmed) {
+            state.comboArmed = true;
+            sfx("combo");
+          }
+        } else {
+          state.streak = 0;
+          state.comboArmed = false;
+        }
+      }
 
-      // Character count & file loader
+      function renderHud() {
+        $("player-hp-text").textContent = `${state.playerHp} HP`;
+        $("boss-hp-text").textContent = `${state.bossHp} HP`;
+        $("player-hp-fill").style.width = `${state.playerHp}%`;
+        $("boss-hp-fill").style.width = `${state.bossHp}%`;
+        $("player-hp-bar").setAttribute("aria-valuenow", String(state.playerHp));
+        $("boss-hp-bar").setAttribute("aria-valuenow", String(state.bossHp));
+
+        if (state.bossHp <= 0) state.mood = "defeated";
+        $("boss-svg").innerHTML = examinerSvg(state.mood);
+        $("boss-mood-label").textContent = `The Examiner · ${MOOD_LABEL[state.mood]}`;
+        $("boss-line").textContent = `“${state.bossLine}”`;
+
+        const cPill = $("combo-pill");
+        if (state.comboArmed) {
+          cPill.textContent = "COMBO · Next hit 1.5×!";
+          cPill.classList.add("armed");
+        } else {
+          cPill.textContent = `Streak: ${state.streak} / 3`;
+          cPill.classList.remove("armed");
+        }
+
+        const isSab = SABOTAGE_TURNS.has(state.turn);
+        $("turn-label").textContent = `Turn ${state.turn} of ${TOTAL_TURNS}`;
+        const badge = $("turn-badge");
+        badge.textContent = isSab ? "Sabotage" : "Question";
+        badge.className = `turn-badge ${isSab ? "sabotage" : ""}`;
+
+        const pips = $("turn-pips");
+        pips.innerHTML = "";
+        for (let i = 1; i <= TOTAL_TURNS; i++) {
+          const span = document.createElement("span");
+          span.className = "pip";
+          if (i - 1 < state.turnResults.length) span.classList.add(state.turnResults[i - 1]);
+          else if (i === state.turn) span.classList.add("current");
+          pips.appendChild(span);
+        }
+      }
+
+      function showFeedback(score, text, extraNote = "") {
+        const fb = $("fb");
+        const good = score >= 2;
+        const label = score === 3 ? "Strong hit!" : score === 2 ? "Solid hit!" : score === 1 ? "Weak hit" : "Direct miss";
+        fb.className = `fb-banner ${good ? "good" : "weak"}`;
+        fb.replaceChildren();
+        const pill = document.createElement("span");
+        pill.className = `score-pill ${good ? "good" : "weak"}`;
+        pill.textContent = `${score}/3 · ${label}`;
+        fb.appendChild(pill);
+        fb.appendChild(document.createTextNode(text + (extraNote ? ` ${extraNote}` : "")));
+        fb.hidden = false;
+      }
+
+      function showSimpleFeedback(good, tag, text) {
+        const fb = $("fb");
+        fb.className = `fb-banner ${good ? "good" : "weak"}`;
+        fb.replaceChildren();
+        const pill = document.createElement("span");
+        pill.className = `score-pill ${good ? "good" : "weak"}`;
+        pill.textContent = tag;
+        fb.appendChild(pill);
+        fb.appendChild(document.createTextNode(text));
+        fb.hidden = false;
+      }
+
+      // ---- API calls ----
+      async function apiPost(payload) {
+        const r = await fetch("/api/game", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const d = await r.json().catch(() => ({ message: "Invalid server response." }));
+        if (!r.ok) throw new Error(d.message || "Request failed.");
+        return d;
+      }
+
+      // ---- Fight Flow ----
+      function startFight() {
+        const raw = $("code").value;
+        if (raw.trim().length < 80) {
+          showStatus("Paste at least a few lines of your own code (80+ characters).", true);
+          $("code").focus();
+          return;
+        }
+        state.code = raw.slice(0, 6000);
+        state.lines = state.code.split(/\r?\n/);
+        state.turn = 0;
+        state.playerHp = 100;
+        state.bossHp = 100;
+        state.streak = 0;
+        state.bestStreak = 0;
+        state.comboArmed = false;
+        state.mood = "calm";
+        state.bossLine = "Let’s see if you actually read what you submitted.";
+        state.asked = [];
+        state.usedSabLines = [];
+        state.currentQuestion = "";
+        state.currentQuote = "";
+        state.currentSabotage = null;
+        state.turnResults = [];
+        state.weakItems = [];
+        $("fb").hidden = true;
+        sfx("tap");
+        advanceToNextTurn();
+      }
+
+      async function advanceToNextTurn() {
+        if (state.playerHp <= 0 || state.bossHp <= 0 || state.turn >= TOTAL_TURNS) {
+          showResult();
+          return;
+        }
+        state.turn += 1;
+        renderHud();
+
+        if (SABOTAGE_TURNS.has(state.turn)) {
+          await loadSabotageTurn();
+        } else {
+          await loadQuestionTurn();
+        }
+      }
+
+      async function loadQuestionTurn() {
+        $("question-panel").hidden = true;
+        $("sabotage-panel").hidden = true;
+        $("answer-panel").hidden = true;
+        setBusy(true);
+        showStatus("The Examiner is picking a question…", false);
+        try {
+          const d = await apiPost({
+            mode: "question",
+            code: state.code,
+            question: "",
+            answer: "",
+            asked: state.asked,
+            askNext: true
+          });
+          showStatus("");
+          state.currentQuestion = d.next_question;
+          state.currentQuote = d.quote || "";
+          state.asked.push(state.currentQuestion);
+          if (d.boss_line) state.bossLine = d.boss_line;
+
+          $("q-text").textContent = `Q${state.turn}. ${state.currentQuestion}`;
+          $("quote").textContent = state.currentQuote;
+          $("quote-wrap").hidden = !state.currentQuote;
+          $("ans").value = "";
+          $("question-panel").hidden = false;
+          $("answer-panel").hidden = false;
+          showScreen("screen-fight");
+          renderHud();
+          $("ans").focus();
+        } catch (e) {
+          showStatus(e.message, true, loadQuestionTurn);
+        } finally {
+          setBusy(false);
+        }
+      }
+
+      async function loadSabotageTurn() {
+        $("question-panel").hidden = true;
+        $("sabotage-panel").hidden = true;
+        $("answer-panel").hidden = true;
+        $("sab-diff").hidden = true;
+        state.sabPhase = "pick";
+        setBusy(true);
+        showStatus("The Examiner is tampering with one line…", false);
+        try {
+          const d = await apiPost({
+            mode: "sabotage",
+            code: state.code,
+            usedLines: state.usedSabLines
+          });
+          showStatus("");
+          state.currentSabotage = d;
+          state.usedSabLines.push(d.line);
+          state.bossLine = "I broke one line. Find it before it breaks your demo.";
+          state.mood = "doubtful";
+          sfx("sabotage");
+          renderSabotageLines();
+          $("sab-heading").textContent = "Sabotage! Tap the line The Examiner broke.";
+          $("sabotage-panel").hidden = false;
+          showScreen("screen-fight");
+          renderHud();
+        } catch (e) {
+          showStatus(e.message, true, loadSabotageTurn);
+        } finally {
+          setBusy(false);
+        }
+      }
+
+      function renderSabotageLines() {
+        const box = $("sab-lines");
+        box.innerHTML = "";
+        const sab = state.currentSabotage;
+        state.lines.forEach((lineText, idx) => {
+          const num = idx + 1;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "code-line-btn";
+          btn.dataset.line = String(num);
+          const displayed = num === sab.line ? sab.broken : lineText;
+          btn.innerHTML = `<span class="line-num">${num}</span><span class="line-code"></span>`;
+          btn.querySelector(".line-code").textContent = displayed;
+          btn.addEventListener("click", () => pickSabotageLine(num));
+          box.appendChild(btn);
+        });
+      }
+
+      function pickSabotageLine(pickedNum) {
+        if (state.sabPhase !== "pick" || state.busy) return;
+        const sab = state.currentSabotage;
+        state.sabPhase = "explain";
+
+        document.querySelectorAll(".code-line-btn").forEach((el) => {
+          el.disabled = true;
+          const ln = Number(el.dataset.line);
+          if (ln === sab.line) el.classList.add("right-pick");
+          else if (ln === pickedNum && pickedNum !== sab.line) el.classList.add("wrong-pick");
+        });
+
+        if (pickedNum === sab.line) {
+          const { dmg, boosted } = applyCombo(SABOTAGE_DMG);
+          state.bossHp = Math.max(0, state.bossHp - dmg);
+          state.mood = state.bossHp <= 0 ? "defeated" : "angry";
+          state.bossLine = boosted ? "Whoa—combo catch! Fine, explain why it breaks." : "Sharp eyes! Now explain why that breaks.";
+          triggerHit("boss", dmg);
+          sfx("bossHit");
+          showSimpleFeedback(true, `Caught it! -${dmg} Boss HP`, boosted ? "1.5× combo hit! Now explain why that line breaks." : "Now explain why that line breaks.");
+        } else {
+          state.playerHp = Math.max(0, state.playerHp - SABOTAGE_DMG);
+          state.mood = "doubtful";
+          state.bossLine = `Nope! I broke line ${sab.line}. Now tell me why it breaks.`;
+          triggerHit("player", SABOTAGE_DMG);
+          sfx("playerHit");
+          showSimpleFeedback(false, `Wrong line! -${SABOTAGE_DMG} HP`, `Line ${sab.line} was the sabotaged one. Explain why it breaks.`);
+          state.weakItems.push({
+            title: `Missed sabotage on line ${sab.line}`,
+            code: sab.original,
+            answer: sab.why
+          });
+        }
+
+        $("sab-orig").textContent = `Original L${sab.line}: ${sab.original}`;
+        $("sab-brok").textContent = `Broken   L${sab.line}: ${sab.broken}`;
+        $("sab-diff").hidden = false;
+        renderHud();
+
+        if (state.playerHp <= 0 || state.bossHp <= 0) {
+          setTimeout(showResult, 650);
+          return;
+        }
+
+        state.currentQuestion = `Why does changing line ${sab.line} from "${sab.original.trim()}" to "${sab.broken.trim()}" break the code?`;
+        $("sab-heading").textContent = "Now explain why that broken line hurts your code.";
+        $("ans").value = "";
+        $("answer-panel").hidden = false;
+        $("ans").focus();
+      }
+
+      async function submitAnswer(answerText) {
+        if (state.busy) return;
+        const clean = answerText.trim();
+        if (!clean) {
+          showStatus("Type an answer, or choose I don’t know.", true);
+          $("ans").focus();
+          return;
+        }
+
+        setBusy(true);
+        showStatus("The Examiner is grading your answer…", false);
+        try {
+          const d = await apiPost({
+            mode: "question",
+            code: state.code,
+            question: state.currentQuestion,
+            answer: clean,
+            asked: state.asked,
+            askNext: false
+          });
+          showStatus("");
+
+          const score = d.score;
+          const good = score >= 2;
+          state.turnResults.push(good ? "good" : "weak");
+
+          let extraNote = "";
+          if (good) {
+            const rawBossDmg = BOSS_DMG[score];
+            const { dmg, boosted } = applyCombo(rawBossDmg);
+            state.bossHp = Math.max(0, state.bossHp - dmg);
+            updateStreak(true);
+            state.mood = state.bossHp <= 0 ? "defeated" : score === 3 ? "angry" : "calm";
+            state.bossLine = d.boss_line || (score === 3 ? "Solid answer. You actually know this." : "Fair enough. You get that point.");
+            triggerHit("boss", dmg);
+            sfx("bossHit");
+            if (boosted) extraNote = `(1.5× combo hit: -${dmg} Boss HP!)`;
+            else if (state.comboArmed) extraNote = "(3 in a row! Next hit deals 1.5× damage!)";
+          } else {
+            const pDmg = PLAYER_DMG[score];
+            state.playerHp = Math.max(0, state.playerHp - pDmg);
+            updateStreak(false);
+            state.mood = score === 0 ? "angry" : "doubtful";
+            state.bossLine = d.boss_line || (score === 0 ? "Oof, that sounds like a guess." : "Close, but you missed the real reason.");
+            triggerHit("player", pDmg);
+            sfx("playerHit");
+            state.weakItems.push({
+              title: state.currentQuestion,
+              code: state.currentQuote || (state.currentSabotage ? state.currentSabotage.original : ""),
+              answer: d.model_answer || "Review this part of your code and trace what it does."
+            });
+          }
+
+          showFeedback(score, d.feedback || "", extraNote);
+          renderHud();
+
+          setTimeout(advanceToNextTurn, 900);
+        } catch (e) {
+          showStatus(e.message, true, () => submitAnswer(clean));
+        } finally {
+          setBusy(false);
+        }
+      }
+
+      function computeRank() {
+        const diff = state.playerHp - state.bossHp;
+        if (state.playerHp <= 0 && state.bossHp > 0) return { rank: "F", outcome: "lose", title: "The Examiner beat you.", sub: "Study the weak spots below and run it back." };
+        if (state.bossHp <= 0 || diff >= 40) return { rank: "S", outcome: "win", title: "Total mastery!", sub: "You knocked out The Examiner. You own this code." };
+        if (diff >= 20) return { rank: "A", outcome: "win", title: "You won the viva!", sub: "Strong command of your code with HP to spare." };
+        if (diff > 0) return { rank: "B", outcome: "win", title: "You passed!", sub: "Higher health wins. Tighten the weak spots below." };
+        if (diff === 0) return { rank: "C", outcome: "draw", title: "Dead heat!", sub: "Same HP at the bell. One cleaner answer wins it." };
+        return { rank: "C", outcome: "lose", title: "Outscored by The Examiner.", sub: "Review the lines below and take the rematch." };
+      }
+
+      function showResult() {
+        const res = computeRank();
+        state.mood = res.outcome === "win" ? "defeated" : res.outcome === "draw" ? "doubtful" : "angry";
+        $("end-boss-svg").innerHTML = examinerSvg(state.mood);
+        $("result-hero").className = `result-hero ${res.outcome}`;
+        $("rank-badge").textContent = res.rank;
+        $("rank-badge").className = `rank-badge ${res.outcome}`;
+        $("res-title").textContent = res.title;
+        $("res-sub").textContent = res.sub;
+        $("stat-player").textContent = `${state.playerHp}`;
+        $("stat-boss").textContent = `${state.bossHp}`;
+        $("stat-streak").textContent = `${state.bestStreak}`;
+
+        const list = $("revise-list");
+        list.innerHTML = "";
+        if (state.weakItems.length === 0) {
+          const li = document.createElement("li");
+          li.className = "clean";
+          li.textContent = "Zero weak spots this fight — clean sweep!";
+          list.appendChild(li);
+        } else {
+          state.weakItems.forEach((item) => {
+            const li = document.createElement("li");
+            const t = document.createElement("div");
+            t.className = "revise-title";
+            t.textContent = item.title;
+            li.appendChild(t);
+            if (item.code) {
+              const c = document.createElement("div");
+              c.className = "revise-code";
+              c.textContent = item.code.trim();
+              li.appendChild(c);
+            }
+            const a = document.createElement("div");
+            a.className = "revise-ans";
+            a.textContent = item.answer;
+            li.appendChild(a);
+            list.appendChild(li);
+          });
+        }
+
+        showStatus("");
+        showScreen("screen-result");
+        sfx(res.outcome === "win" ? "win" : "lose");
+      }
+
+      // ---- Event Wiring ----
+      $("title-examiner-svg").innerHTML = examinerSvg("calm");
+
+      $("btn-sound").addEventListener("click", () => {
+        state.soundOn = !state.soundOn;
+        const btn = $("btn-sound");
+        btn.setAttribute("aria-pressed", String(state.soundOn));
+        btn.textContent = state.soundOn ? "Sound: On" : "Sound: Off";
+        if (state.soundOn) sfx("tap");
+      });
+
+      $("btn-start-flow").addEventListener("click", () => {
+        sfx("tap");
+        showStatus("");
+        showScreen("screen-load");
+        $("code").focus();
+      });
+
+      $("btn-back-title").addEventListener("click", () => {
+        showStatus("");
+        showScreen("screen-title");
+      });
+
       $("code").addEventListener("input", () => {
         $("code-count").textContent = `${$("code").value.length} / 6000`;
       });
@@ -834,152 +1428,23 @@
         $("code-count").textContent = `${$("code").value.length} / 6000`;
       });
 
-      async function turn(answer) {
-        const btns = ["go", "send", "idk"].map($);
-        btns.forEach((b) => (b.disabled = true));
-        setStatus("The reviewer is reading…", false);
-
-        try {
-          const r = await fetch("/api/game", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ code, question: q, answer, asked })
-          });
-          const d = await r.json().catch(() => ({ message: "Invalid server response." }));
-          if (!r.ok) throw new Error(d.message || "Request failed.");
-
-          setStatus("", false);
-
-          if (q) {
-            n++;
-            const trustDelta = [-18, -6, 8, 16][d.score];
-            trust = Math.min(100, Math.max(0, trust + trustDelta));
-
-            const good = d.score >= 2;
-            results.push(good ? "good" : "weak");
-
-            if (good) {
-              const dmg = d.score === 3 ? 24 : 16;
-              bossHp = Math.max(0, bossHp - dmg);
-              triggerHit("boss", dmg);
-            } else {
-              const dmg = d.score === 0 ? 26 : 15;
-              playerHp = Math.max(0, playerHp - dmg);
-              triggerHit("player", dmg);
-              weak.push({ q, a: d.model_answer || "Review this line and trace what it does." });
-            }
-
-            const fbEl = $("fb");
-            const hitLabel = d.score === 3 ? "Strong hit!" : d.score === 2 ? "Solid hit!" : d.score === 1 ? "Weak hit" : "Direct miss";
-            fbEl.className = `fb-banner ${good ? "good" : "weak"}`;
-            fbEl.hidden = false;
-            fbEl.replaceChildren();
-            const tag = document.createElement("span");
-            tag.className = `score-tag ${good ? "good" : "weak"}`;
-            tag.textContent = `${d.score}/3 · ${hitLabel}`;
-            fbEl.appendChild(tag);
-            fbEl.appendChild(document.createTextNode(d.feedback || ""));
-          }
-
-          $("start").hidden = true;
-          renderArena();
-
-          if (n >= 5) {
-            showEndScreen();
-            return;
-          }
-
-          q = d.next_question;
-          asked.push(q);
-          $("play").hidden = false;
-          $("q").textContent = `Q${n + 1}. ${q}`;
-          $("quote").textContent = d.quote || "";
-          $("quote-wrap").hidden = !d.quote;
-          $("ans").value = "";
-          $("ans").focus();
-        } catch (e) {
-          setStatus(e.message || "Something went wrong.", true);
-        } finally {
-          btns.forEach((b) => (b.disabled = false));
-        }
-      }
-
-      function showEndScreen() {
-        $("play").hidden = true;
-        $("end").hidden = false;
-        renderFace("end-boss-svg", trust);
-        $("stat-trust").textContent = `${trust}%`;
-        $("stat-player").textContent = `${playerHp}`;
-        $("stat-boss").textContent = `${bossHp}`;
-
-        const hero = $("end-hero");
-        const pill = $("verdict-pill");
-        if (trust >= 65) {
-          hero.className = "end-hero win";
-          pill.className = "verdict-pill win";
-          pill.textContent = "Victory";
-          $("verdict").textContent = "You own this code.";
-          $("verdict-sub").textContent = `The reviewer is convinced. Trust ended at ${trust}%.`;
-        } else if (trust >= 35) {
-          hero.className = "end-hero shaky";
-          pill.className = "verdict-pill";
-          pill.textContent = "Shaky pass";
-          $("verdict").textContent = "Almost convinced.";
-          $("verdict-sub").textContent = `You scraped through with ${trust}% trust. Tighten the weak spots below.`;
-        } else {
-          hero.className = "end-hero lose";
-          pill.className = "verdict-pill lose";
-          pill.textContent = "Defeat";
-          $("verdict").textContent = "The reviewer saw through it.";
-          $("verdict-sub").textContent = `Trust dropped to ${trust}%. Study the answers below and rematch.`;
-        }
-
-        const list = $("weak");
-        list.innerHTML = "";
-        if (weak.length === 0) {
-          const li = document.createElement("li");
-          li.className = "clean";
-          li.textContent = "Nothing weak this round — clean fight!";
-          list.appendChild(li);
-        } else {
-          weak.forEach((item) => {
-            const li = document.createElement("li");
-            const qEl = document.createElement("div");
-            qEl.className = "weak-q";
-            qEl.textContent = item.q;
-            const aEl = document.createElement("div");
-            aEl.className = "weak-a";
-            aEl.textContent = item.a;
-            li.appendChild(qEl);
-            li.appendChild(aEl);
-            list.appendChild(li);
-          });
-        }
-      }
-
-      function submitAnswer() {
-        const a = $("ans").value.trim();
-        if (!a) {
-          setStatus("Type an answer, or choose I don't know.", true);
-          $("ans").focus();
-          return;
-        }
-        turn(a);
-      }
-
-      $("go").addEventListener("click", () => {
-        code = $("code").value;
-        turn("");
+      $("btn-begin").addEventListener("click", startFight);
+      $("btn-answer").addEventListener("click", () => submitAnswer($("ans").value));
+      $("btn-idk").addEventListener("click", () => submitAnswer("I don't know"));
+      $("btn-retry").addEventListener("click", () => {
+        if (state.retryAction) state.retryAction();
       });
-      $("send").addEventListener("click", submitAnswer);
-      $("idk").addEventListener("click", () => turn("I don't know"));
-      $("retry").addEventListener("click", () => location.reload());
+      $("btn-fight-again").addEventListener("click", startFight);
+      $("btn-new-code").addEventListener("click", () => {
+        showStatus("");
+        showScreen("screen-load");
+        $("code").focus();
+      });
 
-      // Keyboard shortcut: Ctrl+Enter / Cmd+Enter submits answer
       $("ans").addEventListener("keydown", (e) => {
-        if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && !$("send").disabled) {
+        if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && !state.busy) {
           e.preventDefault();
-          submitAnswer();
+          submitAnswer($("ans").value);
         }
       });
     })();
