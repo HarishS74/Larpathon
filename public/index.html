@@ -1163,8 +1163,8 @@
       const PLAYER_DMG = [10, 7, 3, 0];
       const MAX_UPLOAD_BYTES = 20 * 1024 * 1024; // 20 MB read in browser
       const MAX_FIGHT_CHARS = 20000;
-      const MAX_SECTION_CHARS = 10000;
-      const MAX_SUMMARY_CHARS = 3000;
+      const MAX_SECTION_CHARS = 4000;
+      const MAX_SUMMARY_CHARS = 1500;
 
       const ROUNDS = [
         { type: "code", name: "Code", count: 5, badge: "Code Reader", sub: "5 questions about real functions" },
@@ -1188,7 +1188,8 @@
         roundIdx: 0,
         inRoundIdx: 0,
         overallNum: 0,
-        roundQueue: [],    // pre-generated batch for current non-sabotage round
+        roundQueue: [],    // cached single questions for current round
+        qCache: {},        // cache key -> question/sabotage payload so Retry never repeats a successful call
         roundCorrect: 0,
         badges: [],
         playerHp: MAX_HP,
@@ -1491,6 +1492,7 @@
         state.inRoundIdx = 0;
         state.overallNum = 0;
         state.roundQueue = [];
+        state.qCache = {};
         state.roundCorrect = 0;
         state.asked = [];
         state.usedSabLines = [];
@@ -1526,6 +1528,12 @@
       }
 
       async function loadRoundBatch(r) {
+        const cacheKey = `${state.roundIdx}:${state.inRoundIdx}`;
+        if (state.qCache[cacheKey]) {
+          state.roundQueue[state.inRoundIdx] = state.qCache[cacheKey];
+          showNextBatchQuestion();
+          return;
+        }
         $("question-panel").hidden = true;
         $("sabotage-panel").hidden = true;
         $("answer-panel").hidden = true;
@@ -1538,17 +1546,20 @@
           const d = await apiPost({
             mode: "batch",
             roundType: r.type,
-            count: r.count,
-            code: sec.text,
-            summary: state.summary,
+            count: 1,
+            code: sec.text.slice(0, MAX_SECTION_CHARS),
+            summary: state.summary.slice(0, MAX_SUMMARY_CHARS),
             fileList: state.fileList,
             file: sec.file,
             startLine: sec.startLine,
             asked: state.asked
           });
           showStatus("");
-          state.roundQueue = d.questions || [];
-          state.roundQueue.forEach((q) => state.asked.push(q.question));
+          const q = (d.questions || [])[0];
+          if (!q) throw new Error("Something broke. Try again.");
+          state.qCache[cacheKey] = q;
+          state.roundQueue[state.inRoundIdx] = q;
+          state.asked.push(q.question);
           showNextBatchQuestion();
         } catch (e) {
           showStatus(e.message || "Something broke. Try again.", true, () => loadRoundBatch(r));
@@ -1591,14 +1602,19 @@
         setBusy(true);
         showStatus("The Examiner is breaking one line on screen…", false);
         try {
+          const sabKey = `${state.roundIdx}:${state.inRoundIdx}`;
           const sec = activeSection();
-          const d = await apiPost({
-            mode: "sabotage",
-            code: sec.text,
-            file: sec.file,
-            startLine: sec.startLine,
-            usedLines: state.usedSabLines
-          });
+          let d = state.qCache[sabKey];
+          if (!d) {
+            d = await apiPost({
+              mode: "sabotage",
+              code: sec.text.slice(0, MAX_SECTION_CHARS),
+              file: sec.file,
+              startLine: sec.startLine,
+              usedLines: state.usedSabLines
+            });
+            state.qCache[sabKey] = d;
+          }
           showStatus("");
           state.overallNum += 1;
           state.currentSab = d;
@@ -1781,7 +1797,12 @@
               loadSabotage();
             }
           } else {
-            showNextBatchQuestion();
+            if (state.inRoundIdx >= r.count) {
+              if (state.roundCorrect === r.count) state.badges.push(r.badge);
+              startRound(state.roundIdx + 1);
+            } else {
+              loadRoundBatch(r);
+            }
           }
         }, 850);
       }

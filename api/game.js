@@ -4,9 +4,9 @@
 //   - "sabotage": breaks one verified line on screen (called twice in Round 4)
 //   - "judge": scores one answer using only relevant lines (0-3, or 0-2 for sabotage explanation)
 const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
-const MODEL = "openai/gpt-oss-20b";
-const MAX_SECTION_CHARS = 10000;
-const MAX_SUMMARY_CHARS = 3000;
+const MODEL = "openai/gpt-oss-120b";
+const MAX_SECTION_CHARS = 4000;
+const MAX_SUMMARY_CHARS = 1500;
 
 const clip = (v, n) => String(v || "").slice(0, n);
 const flat = (s) => String(s || "").replace(/\s+/g, "");
@@ -46,6 +46,19 @@ function verifyFileName(rawFile, fileList, fallbackFile) {
   return fallbackFile || "";
 }
 
+async function logGroq429(r, label) {
+  const retryAfter = r.headers.get("retry-after") || "not provided";
+  let msg = "";
+  try {
+    const body = await r.clone().json();
+    msg = body?.error?.message || body?.message || JSON.stringify(body).slice(0, 300);
+  } catch {
+    try { msg = (await r.clone().text()).slice(0, 300); } catch {}
+  }
+  console.error(`[Groq 429 ${label}] retry-after=${retryAfter} message=${msg}`);
+  return retryAfter;
+}
+
 module.exports = async function handler(req, res) {
   const send = (code, body) => {
     res.statusCode = code;
@@ -78,9 +91,9 @@ module.exports = async function handler(req, res) {
   const activeFile = clip(b.file || (fileList[0] || "pasted code"), 140);
   const startLine = Math.max(1, Math.round(Number(b.startLine) || 1));
 
-  // ---- BATCH MODE: generate all questions for ONE round ----
+  // ---- BATCH MODE: generate strictly ONE question per AI call ----
   if (mode === "batch") {
-    const count = Math.min(5, Math.max(1, Math.round(Number(b.count) || 1)));
+    const count = 1;
     const section = clip(b.code, MAX_SECTION_CHARS);
     if (roundType !== "problem" && section.trim().length < 40) {
       return send(400, { message: "Load or paste at least 40 characters of code." });
@@ -248,7 +261,8 @@ Rules:
   for (let attempt = 0; attempt < 2; attempt++) {
     const r = await callGroq(key, system, user, attempt === 0 ? 0.3 : 0.2);
     if (r.status === 429) {
-      return send(429, { message: "Groq rate limit (429). Wait a moment, then tap Retry." });
+      const ra = await logGroq429(r, mode);
+      return send(429, { message: `Groq rate limit (429). Retry after ${ra === "not provided" ? "a minute" : ra + "s"}.` });
     }
     if (r.status === 401) {
       return send(500, { message: "Groq rejected the key. Check .env." });
