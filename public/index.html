@@ -9,29 +9,31 @@
   <link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,600;0,700;1,500&family=Bebas+Neue&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #141018;
-      --surface: #2B1055;
-      --panel: #0B132B;
-      --border: #5A6472;
+      --bg: #314369;
+      --surface: #474B5E;
+      --panel: #212239;
+      --border: #234881;
       --text: #FFFFFF;
-      --text-secondary: #F4F1EA;
-      --muted: #F4F1EA;
-      --disabled: #5A6472;
-      --primary: #00E5FF;
-      --player: #00E5FF;
-      --boss: #FF4FA0;
-      --signal: #FF4F7A;
-      --warm: #FF7A59;
-      --violet: #8B3DFF;
-      --warn: #FFD36E;
-      --damage: #FF4F7A;
-      --success: #19C3C0;
-      --grad-cta: linear-gradient(90deg, #FF4F7A, #FF7A59, #FFD36E);
-      --grad-bg: linear-gradient(180deg, #2B1055, #0B132B);
+      --text-secondary: #F2F3F9;
+      --muted: #B7C7CC;
+      --disabled: #B7C7CC;
+      --primary: #5867F2;
+      --player: #246EA9;
+      --boss: #9280BF;
+      --signal: #FCCF25;
+      --warm: #F28C28;
+      --violet: #246EA9;
+      --warn: #F28C28;
+      --damage: #DF2D30;
+      --success: #74B032;
+      --icon-hi: #C1E1E5;
+      --on-bright: #212239;
+      --grad-cta: linear-gradient(90deg, #FCCF25, #F28C28);
+      --grad-bg: linear-gradient(180deg, #314369, #212239);
       --head: "Bebas Neue", Impact, "Arial Narrow", sans-serif;
       --body: "Barlow", system-ui, -apple-system, sans-serif;
       --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      --focus: 3px solid #00E5FF;
+      --focus: 3px solid #FCCF25;
     }
 
     *, *::before, *::after { box-sizing: border-box; }
@@ -154,17 +156,17 @@
     }
 
     .flash-layer.damage {
-      background: rgba(255, 79, 122, 0.28);
+      background: rgba(223, 45, 48, 0.28);
       animation: hitFlash 260ms ease-out;
     }
 
     .flash-layer.sabotage {
-      background: rgba(255, 79, 122, 0.4);
+      background: rgba(223, 45, 48, 0.4);
       animation: sabFlash 380ms ease-out;
     }
 
     .flash-layer.mint {
-      background: rgba(25, 195, 192, 0.25);
+      background: rgba(116, 176, 50, 0.25);
       animation: hitFlash 240ms ease-out;
     }
 
@@ -771,7 +773,7 @@
     .splash-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(11, 19, 43, 0.94);
+      background: rgba(33, 34, 57, 0.94);
       display: flex;
       flex-direction: column;
       align-items: center;
