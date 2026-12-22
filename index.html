@@ -1,0 +1,2239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Deadline Juggler</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #1F2A44;
+      --ink-soft: #3D4A68;
+      --paper: #FFFDF7;
+      --paper-edge: #E6DEC8;
+      --desk: #C98F5A;
+      --desk-dark: #A97240;
+      --sticky: #FFD84D;
+      --sticky-edge: #DFB52A;
+      --alert: #E5484D;
+      --leaf: #2F7D5C;
+      --sky-pale: #9DD0F0;
+      --sky-orange: #F28C4B;
+      --sky-purple: #5A3E7A;
+      --sky-navy: #16203B;
+      --font-head: "Bricolage Grotesque", system-ui, -apple-system, sans-serif;
+      --font-body: "Atkinson Hyperlegible", system-ui, -apple-system, sans-serif;
+      --focus-ring: 3px solid #1F2A44;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--desk);
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    /* Subtle horizontal desk plank texture — flat, no gradient wash */
+    body {
+      background-image:
+        repeating-linear-gradient(
+          0deg,
+          transparent 0px,
+          transparent 79px,
+          rgba(31, 42, 68, 0.08) 79px,
+          rgba(31, 42, 68, 0.08) 81px
+        );
+    }
+
+    h1, h2, h3 {
+      font-family: var(--font-head);
+      margin: 0;
+      line-height: 1.15;
+      color: var(--ink);
+    }
+
+    button, textarea, input {
+      font-family: var(--font-body);
+      font-size: 1rem;
+      color: var(--ink);
+    }
+
+    button:focus-visible,
+    textarea:focus-visible,
+    [tabindex]:focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    .app-shell {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 14px 12px 28px;
+    }
+
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    /* Paper & Sticky surfaces */
+    .paper-sheet {
+      background: var(--paper);
+      border: 2px solid var(--ink);
+      box-shadow: 5px 5px 0 var(--ink);
+      padding: 20px;
+    }
+
+    .sticky-note {
+      background: var(--sticky);
+      border: 2px solid var(--ink);
+      box-shadow: 3px 3px 0 var(--ink);
+      padding: 12px 14px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      border: 2px solid var(--ink);
+      background: var(--paper);
+    }
+
+    .badge.ai {
+      background: #E2F3EA;
+      color: var(--leaf);
+      border-color: var(--leaf);
+    }
+
+    .badge.sample {
+      background: var(--sticky);
+      color: var(--ink);
+    }
+
+    .badge.alert {
+      background: #FDE7E8;
+      color: #9E1F24;
+      border-color: var(--alert);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 46px;
+      padding: 10px 18px;
+      font-weight: 700;
+      border: 2px solid var(--ink);
+      background: var(--paper);
+      color: var(--ink);
+      box-shadow: 3px 3px 0 var(--ink);
+      cursor: pointer;
+      transition: transform 80ms ease, box-shadow 80ms ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0 var(--ink);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 var(--ink);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--ink);
+      color: var(--paper);
+    }
+
+    .btn-leaf {
+      background: var(--leaf);
+      color: var(--paper);
+    }
+
+    .btn-alert {
+      background: var(--alert);
+      color: var(--paper);
+    }
+
+    .btn-sticky {
+      background: var(--sticky);
+      color: var(--ink);
+    }
+
+    .btn-small {
+      min-height: 44px;
+      padding: 6px 12px;
+      font-size: 0.92rem;
+    }
+
+    .btn-icon {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 6px;
+    }
+
+    /* Window (the one bold visual) */
+    .window-frame {
+      border: 5px solid var(--ink);
+      background: var(--ink);
+      box-shadow: 0 6px 0 rgba(31, 42, 68, 0.25);
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .window-sky {
+      position: relative;
+      height: 118px;
+      background-color: var(--sky-pale);
+      transition: background-color 1200ms ease;
+      overflow: hidden;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding: 12px 16px;
+    }
+
+    .window-sky[data-stage="afternoon"] { background-color: var(--sky-pale); }
+    .window-sky[data-stage="sunset"] { background-color: var(--sky-orange); }
+    .window-sky[data-stage="dusk"] { background-color: var(--sky-purple); }
+    .window-sky[data-stage="night"] { background-color: var(--sky-navy); }
+
+    .sky-orb {
+      position: absolute;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #FFF6CC;
+      border: 2px solid var(--ink);
+      transition: top 500ms linear, left 500ms linear, background-color 800ms ease;
+      pointer-events: none;
+    }
+
+    .window-sky[data-stage="sunset"] .sky-orb {
+      background: #FFD84D;
+    }
+
+    .window-sky[data-stage="dusk"] .sky-orb,
+    .window-sky[data-stage="night"] .sky-orb {
+      background: #F4F1DE;
+      box-shadow: -8px 2px 0 0 rgba(244, 241, 222, 0.2);
+    }
+
+    .sky-stars {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 900ms ease;
+      pointer-events: none;
+    }
+
+    .window-sky[data-stage="dusk"] .sky-stars { opacity: 0.45; }
+    .window-sky[data-stage="night"] .sky-stars { opacity: 1; }
+
+    .window-mullion-v {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 4px;
+      background: rgba(31, 42, 68, 0.35);
+      pointer-events: none;
+    }
+
+    .window-mullion-h {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 56%;
+      height: 4px;
+      background: rgba(31, 42, 68, 0.35);
+      pointer-events: none;
+    }
+
+    .window-hud {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .clock-pill {
+      background: var(--paper);
+      color: var(--ink);
+      border: 2px solid var(--ink);
+      padding: 4px 12px;
+      font-family: var(--font-head);
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .sky-line {
+      background: var(--paper);
+      color: var(--ink);
+      border: 2px solid var(--ink);
+      padding: 4px 10px;
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .window-progress {
+      height: 7px;
+      background: #E6DEC8;
+      width: 100%;
+      position: relative;
+    }
+
+    .window-progress-fill {
+      height: 100%;
+      background: var(--sticky);
+      width: 0%;
+      transition: width 150ms linear;
+    }
+
+    /* Start Screen */
+    .start-card {
+      max-width: 620px;
+      margin: 10px auto 0;
+    }
+
+    .start-title {
+      font-size: clamp(2rem, 7vw, 3rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 6px;
+    }
+
+    .premise {
+      font-size: 1.12rem;
+      color: var(--ink-soft);
+      margin: 0 0 14px;
+    }
+
+    .rules-strip {
+      background: var(--sticky);
+      border: 2px solid var(--ink);
+      padding: 10px 14px;
+      margin-bottom: 18px;
+      font-size: 0.96rem;
+    }
+
+    .field-label {
+      display: block;
+      font-weight: 700;
+      font-size: 1.05rem;
+      margin-bottom: 6px;
+    }
+
+    textarea#plate-input {
+      width: 100%;
+      min-height: 108px;
+      padding: 12px;
+      border: 2px solid var(--ink);
+      background: #FFFFFF;
+      resize: vertical;
+      line-height: 1.45;
+    }
+
+    .char-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.88rem;
+      color: var(--ink-soft);
+      margin: 6px 0 14px;
+    }
+
+    .start-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .inline-msg {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border: 2px solid var(--alert);
+      background: #FDE7E8;
+      color: #8E1B20;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .inline-msg.info {
+      border-color: var(--ink);
+      background: #FFF6CC;
+      color: var(--ink);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Building Screen */
+    .building-card {
+      max-width: 520px;
+      margin: 24px auto;
+      text-align: center;
+    }
+
+    .loading-dots {
+      display: inline-flex;
+      gap: 8px;
+      margin: 16px 0 8px;
+    }
+
+    .loading-dots span {
+      width: 12px;
+      height: 12px;
+      background: var(--ink);
+      border-radius: 50%;
+      animation: bounce 900ms infinite ease-in-out;
+    }
+
+    .loading-dots span:nth-child(2) { animation-delay: 150ms; }
+    .loading-dots span:nth-child(3) { animation-delay: 300ms; }
+
+    @keyframes bounce {
+      0%, 80%, 100% { transform: translateY(0); }
+      40% { transform: translateY(-8px); }
+    }
+
+    /* Planning Screen */
+    .plan-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .plan-list {
+      list-style: none;
+      margin: 14px 0 18px;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .plan-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--paper);
+      border: 2px solid var(--ink);
+      box-shadow: 3px 3px 0 var(--ink);
+      padding: 10px 12px;
+      cursor: grab;
+    }
+
+    .plan-item.dragging {
+      opacity: 0.6;
+      background: #FFF6CC;
+    }
+
+    .plan-rank {
+      font-family: var(--font-head);
+      font-weight: 800;
+      font-size: 1.2rem;
+      min-width: 26px;
+      text-align: center;
+    }
+
+    .plan-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .plan-title {
+      font-weight: 700;
+      font-size: 1.02rem;
+    }
+
+    .plan-sub {
+      font-size: 0.88rem;
+      color: var(--ink-soft);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .plan-arrows {
+      display: flex;
+      gap: 4px;
+    }
+
+    /* Playing Desk Layout */
+    .top-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .reaction-bar {
+      background: var(--sticky);
+      border: 2px solid var(--ink);
+      box-shadow: 3px 3px 0 var(--ink);
+      padding: 9px 14px;
+      font-weight: 700;
+      margin-bottom: 14px;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .desk-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 740px) {
+      .desk-grid {
+        grid-template-columns: 1.45fr 1fr;
+        align-items: start;
+      }
+    }
+
+    .slips-column {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .task-slip {
+      position: relative;
+      text-align: left;
+      width: 100%;
+      background: var(--paper);
+      border: 2px solid var(--ink);
+      border-left-width: 7px;
+      box-shadow: 3px 3px 0 var(--ink);
+      padding: 12px 14px;
+      cursor: pointer;
+      transition: transform 90ms ease, background-color 120ms ease;
+    }
+
+    .task-slip.must {
+      border-left-color: var(--ink);
+    }
+
+    .task-slip.opt {
+      border-left-color: var(--leaf);
+    }
+
+    .task-slip.working {
+      background: #FFF8D8;
+      transform: translate(-1px, -2px);
+      box-shadow: 5px 5px 0 var(--ink);
+    }
+
+    .task-slip.late:not(.done) {
+      border-left-color: var(--alert);
+    }
+
+    .task-slip.done {
+      background: #F1F6F3;
+      border-left-color: var(--leaf);
+      opacity: 0.85;
+      cursor: default;
+    }
+
+    .task-slip.done .slip-title {
+      text-decoration: line-through;
+      text-decoration-thickness: 2.5px;
+      text-decoration-color: var(--leaf);
+    }
+
+    .slip-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .slip-title {
+      font-family: var(--font-head);
+      font-weight: 700;
+      font-size: 1.08rem;
+    }
+
+    .slip-tag {
+      font-size: 0.8rem;
+      font-weight: 700;
+      white-space: nowrap;
+      padding: 2px 7px;
+      border: 1.5px solid var(--ink);
+      background: #FFFFFF;
+    }
+
+    .slip-tag.must {
+      background: var(--ink);
+      color: var(--paper);
+    }
+
+    .slip-tag.opt {
+      background: #E2F3EA;
+      color: var(--leaf);
+      border-color: var(--leaf);
+    }
+
+    .slip-meta {
+      font-size: 0.88rem;
+      color: var(--ink-soft);
+      margin-top: 4px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .pencil-track {
+      height: 8px;
+      background: #EAE2CC;
+      border: 1.5px solid var(--ink);
+      margin-top: 9px;
+      overflow: hidden;
+    }
+
+    .pencil-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--ink);
+      transition: width 120ms linear;
+    }
+
+    .task-slip.done .pencil-fill {
+      background: var(--leaf);
+    }
+
+    .task-slip.late:not(.done) .pencil-fill {
+      background: var(--alert);
+    }
+
+    /* Right Dock: Mug + Phone */
+    .dock-column {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .mug-panel {
+      background: var(--paper);
+      border: 2px solid var(--ink);
+      box-shadow: 4px 4px 0 var(--ink);
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .mug-visual {
+      position: relative;
+      width: 66px;
+      height: 66px;
+      flex-shrink: 0;
+    }
+
+    .mug-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .energy-bar {
+      height: 10px;
+      border: 1.5px solid var(--ink);
+      background: #EAE2CC;
+      margin: 6px 0 8px;
+      overflow: hidden;
+    }
+
+    .energy-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--leaf);
+      transition: width 150ms linear, background-color 200ms ease;
+    }
+
+    .energy-fill.low {
+      background: var(--alert);
+    }
+
+    .phone-panel {
+      background: #232D46;
+      color: var(--paper);
+      border: 3px solid var(--ink);
+      box-shadow: 4px 4px 0 var(--ink);
+      padding: 14px;
+      border-radius: 14px;
+    }
+
+    .phone-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .phone-label {
+      font-family: var(--font-head);
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .silence-btn {
+      min-height: 44px;
+      padding: 6px 12px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      border: 2px solid var(--paper);
+      background: transparent;
+      color: var(--paper);
+      cursor: pointer;
+    }
+
+    .silence-btn[aria-pressed="true"] {
+      background: var(--sticky);
+      color: var(--ink);
+      border-color: var(--sticky);
+    }
+
+    .phone-screen {
+      background: #171E30;
+      border: 2px solid #3B496B;
+      padding: 12px;
+      min-height: 120px;
+      border-radius: 8px;
+    }
+
+    .phone-idle {
+      color: #C7D0E6;
+      font-size: 0.92rem;
+      margin: 0;
+    }
+
+    .ping-card {
+      background: var(--paper);
+      color: var(--ink);
+      border: 2px solid var(--ink);
+      padding: 10px;
+      animation: slideIn 220ms ease-out;
+    }
+
+    .ping-card.urgent {
+      border-color: var(--alert);
+      background: #FFF0F0;
+    }
+
+    @keyframes slideIn {
+      from { transform: translateY(-10px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .ping-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .ping-text {
+      margin: 0 0 8px;
+      font-size: 0.96rem;
+    }
+
+    .ping-timer {
+      height: 6px;
+      background: #E6DEC8;
+      border: 1px solid var(--ink);
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+
+    .ping-timer-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--alert);
+    }
+
+    .ping-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .player-hands-bar {
+      margin-top: 14px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.85rem;
+      color: var(--ink);
+      opacity: 0.9;
+    }
+
+    /* Result & Review */
+    .score-hero {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+      margin: 12px 0 18px;
+    }
+
+    .score-box {
+      background: var(--sticky);
+      border: 3px solid var(--ink);
+      box-shadow: 4px 4px 0 var(--ink);
+      padding: 12px 20px;
+      text-align: center;
+      min-width: 118px;
+    }
+
+    .score-num {
+      font-family: var(--font-head);
+      font-size: 2.5rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .breakdown-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .breakdown-cell {
+      border: 2px solid var(--ink);
+      background: #FFFFFF;
+      padding: 10px 12px;
+    }
+
+    .breakdown-label {
+      font-size: 0.86rem;
+      color: var(--ink-soft);
+    }
+
+    .breakdown-val {
+      font-family: var(--font-head);
+      font-size: 1.25rem;
+      font-weight: 800;
+    }
+
+    .result-lists {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    @media (min-width: 640px) {
+      .result-lists {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .list-box {
+      border: 2px solid var(--ink);
+      padding: 12px;
+      background: #FFFFFF;
+    }
+
+    .list-box h3 {
+      font-size: 1.05rem;
+      margin-bottom: 8px;
+    }
+
+    .list-box ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    .review-box {
+      margin-top: 16px;
+      border-top: 2px dashed var(--ink);
+      padding-top: 16px;
+    }
+
+    .review-obs {
+      margin: 10px 0;
+      padding-left: 20px;
+    }
+
+    .order-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 8px 0 12px;
+    }
+
+    .order-chip {
+      border: 2px solid var(--ink);
+      background: var(--paper);
+      padding: 4px 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    /* Pause overlay */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(31, 42, 68, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .overlay-card {
+      max-width: 380px;
+      width: 100%;
+      background: var(--paper);
+      border: 3px solid var(--ink);
+      box-shadow: 6px 6px 0 var(--ink);
+      padding: 20px;
+      text-align: center;
+    }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <!-- 1. START SCREEN -->
+    <section id="screen-start" class="screen active" aria-labelledby="start-heading">
+      <div class="window-frame" aria-hidden="true">
+        <div class="window-sky" data-stage="afternoon">
+          <div class="sky-orb" style="top:18px;left:18%;"></div>
+          <div class="window-mullion-v"></div>
+          <div class="window-mullion-h"></div>
+          <div class="window-hud">
+            <span class="clock-pill">4:00 PM</span>
+            <span class="sky-line">Plenty of time. Probably.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="paper-sheet start-card">
+        <h1 id="start-heading" class="start-title">Deadline Juggler</h1>
+        <p class="premise">It's 4 PM, your deadlines all landed tonight, and your phone won't quit.</p>
+
+        <div class="rules-strip">
+          Order your slips, then tap one to work. Switching costs 5 min. Below 25 energy, you work at half speed—tap the mug to rest 30 min. Catch the one urgent ping before it expires.
+        </div>
+
+        <label class="field-label" for="plate-input">What's on your plate tonight?</label>
+        <textarea
+          id="plate-input"
+          maxlength="520"
+          placeholder="Example: PBL slides due 6:30, fix login bug by 8, demo video by 10, call mom"
+        ></textarea>
+        <div class="char-row">
+          <span>We turn your real evening into a 90-second run.</span>
+          <span id="char-count">0 / 500</span>
+        </div>
+
+        <div class="start-actions">
+          <button id="btn-build" type="button" class="btn btn-primary">Build my evening</button>
+          <button id="btn-sample" type="button" class="btn btn-sticky">Try a sample evening</button>
+        </div>
+
+        <div id="start-msg" class="inline-msg hidden" role="alert"></div>
+      </div>
+    </section>
+
+    <!-- 2. BUILDING SCREEN -->
+    <section id="screen-building" class="screen" aria-live="polite">
+      <div class="paper-sheet building-card">
+        <h2>Setting up your desk</h2>
+        <div class="loading-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+        <p id="building-line" style="margin:0;font-size:1.05rem;">Turning your evening into paper slips…</p>
+      </div>
+    </section>
+
+    <!-- 3. PLANNING SCREEN -->
+    <section id="screen-plan" class="screen" aria-labelledby="plan-heading">
+      <div class="window-frame" aria-hidden="true">
+        <div class="window-sky" data-stage="afternoon">
+          <div class="sky-orb" style="top:18px;left:18%;"></div>
+          <div class="window-mullion-v"></div>
+          <div class="window-mullion-h"></div>
+          <div class="window-hud">
+            <span class="clock-pill">4:00 PM (paused)</span>
+            <span class="sky-line">Plenty of time. Probably.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="paper-sheet">
+        <div class="plan-header">
+          <div>
+            <h2 id="plan-heading">You've got this much tonight</h2>
+            <p id="plan-summary" style="margin:4px 0 0;color:var(--ink-soft);"></p>
+          </div>
+          <span id="plan-source-badge" class="badge sample">Sample</span>
+        </div>
+
+        <div id="plan-notice" class="inline-msg info hidden" role="status"></div>
+
+        <p style="margin:12px 0 0;font-size:0.95rem;">
+          Drag the slips or use Up / Down to pick your starting order. The clock stays paused until you begin.
+        </p>
+
+        <ol id="plan-list" class="plan-list"></ol>
+
+        <div class="start-actions">
+          <button id="btn-start-play" type="button" class="btn btn-primary">Start 4:00 PM</button>
+          <button id="btn-back-start" type="button" class="btn">Back</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. PLAYING SCREEN -->
+    <section id="screen-play" class="screen" aria-label="Desk game board">
+      <div class="window-frame">
+        <div id="play-sky" class="window-sky" data-stage="afternoon">
+          <svg class="sky-stars" viewBox="0 0 600 120" preserveAspectRatio="none" aria-hidden="true">
+            <circle cx="52" cy="24" r="2" fill="#FFFDF7" />
+            <circle cx="138" cy="18" r="1.5" fill="#FFFDF7" />
+            <circle cx="220" cy="34" r="2" fill="#FFFDF7" />
+            <circle cx="330" cy="16" r="1.5" fill="#FFFDF7" />
+            <circle cx="420" cy="28" r="2.2" fill="#FFFDF7" />
+            <circle cx="515" cy="20" r="1.5" fill="#FFFDF7" />
+            <circle cx="560" cy="40" r="2" fill="#FFFDF7" />
+          </svg>
+          <div id="sky-orb" class="sky-orb" style="top:18px;left:16%;"></div>
+          <div class="window-mullion-v"></div>
+          <div class="window-mullion-h"></div>
+          <div class="window-hud">
+            <span id="clock-display" class="clock-pill">4:00 PM</span>
+            <span id="sky-line" class="sky-line">Plenty of time. Probably.</span>
+          </div>
+        </div>
+        <div class="window-progress" aria-hidden="true">
+          <div id="clock-progress" class="window-progress-fill"></div>
+        </div>
+      </div>
+
+      <div class="top-controls">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span id="play-source-badge" class="badge sample">Sample</span>
+          <span id="active-task-label" style="font-weight:700;font-size:0.95rem;">Tap a slip to start working</span>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button id="btn-sound" type="button" class="btn btn-small" aria-pressed="false">Sound: Off</button>
+          <button id="btn-pause" type="button" class="btn btn-small">Pause</button>
+        </div>
+      </div>
+
+      <div id="reaction-bar" class="reaction-bar" role="status" aria-live="polite">
+        <span aria-hidden="true">✎</span>
+        <span id="reaction-text">Pick a paper slip to get moving.</span>
+      </div>
+
+      <div class="desk-grid">
+        <div id="slips-container" class="slips-column" aria-label="Task slips"></div>
+
+        <div class="dock-column">
+          <!-- Mug (Energy) -->
+          <div class="mug-panel">
+            <div class="mug-visual" aria-hidden="true">
+              <svg viewBox="0 0 70 70" width="66" height="66">
+                <rect x="10" y="16" width="40" height="44" rx="6" fill="#FFFDF7" stroke="#1F2A44" stroke-width="3" />
+                <clipPath id="mugClip">
+                  <rect x="13" y="19" width="34" height="38" rx="3" />
+                </clipPath>
+                <rect id="mug-liquid" x="13" y="19" width="34" height="38" fill="#6F4E37" clip-path="url(#mugClip)" />
+                <path d="M50 24 C62 24, 62 46, 50 46" fill="none" stroke="#1F2A44" stroke-width="3.5" stroke-linecap="round" />
+                <path d="M22 10 Q25 5 22 2 M34 11 Q37 6 34 3" fill="none" stroke="#1F2A44" stroke-width="2" stroke-linecap="round" opacity="0.55" />
+              </svg>
+            </div>
+            <div class="mug-info">
+              <div style="display:flex;justify-content:space-between;align-items:baseline;">
+                <strong style="font-family:var(--font-head);">Energy</strong>
+                <span id="energy-text" style="font-weight:700;">100 / 100</span>
+              </div>
+              <div class="energy-bar" aria-hidden="true">
+                <div id="energy-fill" class="energy-fill"></div>
+              </div>
+              <button id="btn-break" type="button" class="btn btn-leaf btn-small" style="width:100%;">
+                Take 30m break (+25 energy)
+              </button>
+            </div>
+          </div>
+
+          <!-- Phone (Pings + Silence) -->
+          <div class="phone-panel" aria-label="Phone">
+            <div class="phone-top">
+              <span class="phone-label">Phone <span id="phone-count" style="font-weight:400;font-size:0.86rem;opacity:0.85;"></span></span>
+              <button id="btn-silence" type="button" class="silence-btn" aria-pressed="false">
+                Silence: Off
+              </button>
+            </div>
+            <div id="phone-screen" class="phone-screen" aria-live="polite">
+              <p class="phone-idle">No pings right now.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="player-hands-bar" aria-hidden="true">
+        <svg viewBox="0 0 180 28" width="140" height="22">
+          <rect x="18" y="10" width="38" height="16" rx="8" fill="#FFFDF7" stroke="#1F2A44" stroke-width="2" />
+          <rect x="124" y="10" width="38" height="16" rx="8" fill="#FFFDF7" stroke="#1F2A44" stroke-width="2" />
+          <path d="M58 24 Q90 6 122 24" fill="none" stroke="#1F2A44" stroke-width="2.5" stroke-dasharray="4 4" />
+        </svg>
+        <span>Shortcuts: 1–6 task, B break, S silence</span>
+      </div>
+    </section>
+
+    <!-- 5 & 6. RESULT & REVIEW SCREEN -->
+    <section id="screen-result" class="screen" aria-labelledby="result-heading">
+      <div class="window-frame" aria-hidden="true">
+        <div class="window-sky" data-stage="night">
+          <svg class="sky-stars" viewBox="0 0 600 120" preserveAspectRatio="none">
+            <circle cx="52" cy="24" r="2" fill="#FFFDF7" />
+            <circle cx="150" cy="18" r="1.5" fill="#FFFDF7" />
+            <circle cx="240" cy="30" r="2" fill="#FFFDF7" />
+            <circle cx="380" cy="18" r="1.8" fill="#FFFDF7" />
+            <circle cx="490" cy="26" r="2" fill="#FFFDF7" />
+          </svg>
+          <div class="sky-orb" style="top:16px;left:78%;"></div>
+          <div class="window-mullion-v"></div>
+          <div class="window-mullion-h"></div>
+          <div class="window-hud">
+            <span class="clock-pill">10:00 PM</span>
+            <span class="sky-line">Aaand it's 10 PM</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="paper-sheet">
+        <div class="plan-header">
+          <h2 id="result-heading">Aaand it's 10 PM</h2>
+          <span id="result-source-badge" class="badge sample">Sample</span>
+        </div>
+
+        <div class="score-hero">
+          <div class="score-box">
+            <div id="final-score" class="score-num">0</div>
+            <div style="font-weight:700;font-size:0.9rem;">out of 100</div>
+          </div>
+          <div>
+            <h3 id="ending-title" style="font-size:1.5rem;margin-bottom:4px;">Calm finisher</h3>
+            <p id="ending-msg" style="margin:0;color:var(--ink-soft);"></p>
+          </div>
+        </div>
+
+        <div id="breakdown-grid" class="breakdown-grid"></div>
+
+        <div class="result-lists">
+          <div class="list-box">
+            <h3>✓ Got done</h3>
+            <ul id="done-list"></ul>
+          </div>
+          <div class="list-box">
+            <h3>○ Slipped</h3>
+            <ul id="slipped-list"></ul>
+          </div>
+        </div>
+
+        <div class="review-box">
+          <div class="plan-header" style="margin-bottom:8px;">
+            <h3 style="font-size:1.25rem;">Review</h3>
+            <span id="review-badge" class="badge">Loading…</span>
+          </div>
+          <div id="review-notice" class="inline-msg info hidden" role="status"></div>
+          <p id="review-loading" style="margin:6px 0;">Looking back at your evening…</p>
+          <div id="review-content" class="hidden">
+            <ul id="review-obs" class="review-obs"></ul>
+            <p style="font-weight:700;margin:8px 0 4px;">Suggested order:</p>
+            <div id="review-order" class="order-chips"></div>
+            <div class="sticky-note" style="margin-top:10px;">
+              <strong>For next time:</strong> <span id="review-tip"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="start-actions" style="margin-top:18px;">
+          <button id="btn-replay" type="button" class="btn btn-primary">Replay this evening</button>
+          <button id="btn-new" type="button" class="btn">New evening</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Pause overlay -->
+  <div id="pause-overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+    <div class="overlay-card">
+      <h2 id="pause-title" style="margin-bottom:8px;">Clock paused</h2>
+      <p id="pause-reason" style="margin:0 0 16px;color:var(--ink-soft);">Take a breath. Your evening is waiting.</p>
+      <button id="btn-resume" type="button" class="btn btn-primary" style="width:100%;">Resume evening</button>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const DAY_START = 16 * 60; // 4:00 PM = 960
+      const DAY_END = 22 * 60;   // 10:00 PM = 1320
+      const TOTAL_GAME_MIN = DAY_END - DAY_START; // 360
+      const GAME_MIN_PER_REAL_SEC = 4; // 90 real seconds = 360 game minutes
+      const SWITCH_COST = 5;
+      const BREAK_MIN = 30;
+      const BREAK_ENERGY = 25;
+      const ENERGY_DRAIN_PER_MIN = 0.2;
+      const LOW_ENERGY_THRESHOLD = 25;
+      const PING_WAIT_MIN = 20;
+      const REPLY_COST = 15;
+      const IGNORE_COST = 5;
+
+      const SAMPLE_LEVEL = {
+        tasks: [
+          { id: "t1", title: "PBL review slides", minutes: 80, deadline: "18:30", mustDo: true },
+          { id: "t2", title: "Intern bug fix", minutes: 90, deadline: "20:00", mustDo: true },
+          { id: "t3", title: "Hackathon demo video", minutes: 60, deadline: "22:00", mustDo: true },
+          { id: "t4", title: "Revise one unit", minutes: 45, deadline: "22:00", mustDo: false },
+          { id: "t5", title: "Call home", minutes: 20, deadline: "21:00", mustDo: false }
+        ],
+        pings: [
+          { at: "16:40", from: "Class group", text: "Did anyone start the slides??", urgent: false },
+          { at: "17:30", from: "Friend", text: "Chai? 10 mins only", urgent: false },
+          { at: "18:40", from: "Teammate", text: "Review moved up, send your part now", urgent: true },
+          { at: "19:45", from: "Video app", text: "A new episode is out", urgent: false },
+          { at: "21:00", from: "Friend", text: "Bro one small doubt", urgent: false }
+        ]
+      };
+
+      const state = {
+        screen: "start",
+        levelSource: "sample", // "ai" | "sample"
+        levelNotice: "",
+        level: null,           // { tasks, pings }
+        plannedOrder: [],      // task objects in player order
+        // Runtime
+        clockMin: DAY_START,
+        energy: 100,
+        tasks: [],             // runtime task clones with progress, done, late, lateNotified
+        pings: [],             // runtime ping clones with atMin, status, activeRemaining
+        activeTaskId: null,
+        activePingIndex: -1,
+        silenced: false,
+        paused: false,
+        soundOn: false,
+        urgentHandled: false,
+        urgentMissed: false,
+        log: [],
+        lastTimestamp: 0,
+        rafId: null,
+        lastSkyStage: "afternoon",
+        lowEnergyWarned: false,
+        reviewCache: null
+      };
+
+      // DOM helpers
+      const $ = (id) => document.getElementById(id);
+
+      const screens = {
+        start: $("screen-start"),
+        building: $("screen-building"),
+        plan: $("screen-plan"),
+        play: $("screen-play"),
+        result: $("screen-result")
+      };
+
+      // Audio (off by default, Web Audio gentle tones)
+      let audioCtx = null;
+      function playTone(freq, duration = 0.09, type = "sine", vol = 0.05) {
+        if (!state.soundOn) return;
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.value = freq;
+          gain.gain.value = vol;
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+          osc.stop(audioCtx.currentTime + duration);
+        } catch {
+          // Ignore audio errors on restricted devices
+        }
+      }
+
+      function parseTimeToMin(str) {
+        const [h, m] = String(str).split(":").map(Number);
+        return h * 60 + m;
+      }
+
+      function formatClock12(totalMin) {
+        const clamped = Math.max(DAY_START, Math.min(DAY_END, Math.floor(totalMin)));
+        const h24 = Math.floor(clamped / 60);
+        const m = clamped % 60;
+        const suffix = h24 >= 12 ? "PM" : "AM";
+        const h12 = h24 > 12 ? h24 - 12 : h24 === 0 ? 12 : h24;
+        return `${h12}:${String(m).padStart(2, "0")} ${suffix}`;
+      }
+
+      function showScreen(name) {
+        state.screen = name;
+        Object.entries(screens).forEach(([key, el]) => {
+          el.classList.toggle("active", key === name);
+        });
+        window.scrollTo({ top: 0, behavior: "auto" });
+      }
+
+      function setReaction(text) {
+        $("reaction-text").textContent = text;
+      }
+
+      function addLog(action, taskTitle = "", urgent = false) {
+        state.log.push({
+          time: formatClock12(state.clockMin),
+          action,
+          task: taskTitle,
+          urgent
+        });
+      }
+
+      function getSkyInfo(min) {
+        if (min < 18 * 60) return { stage: "afternoon", line: "Plenty of time. Probably." };
+        if (min < 20 * 60) return { stage: "sunset", line: "Okay, focus." };
+        if (min < 21 * 60 + 30) return { stage: "dusk", line: "This is the real part." };
+        return { stage: "night", line: "Ship what you have." };
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
+      }
+
+      // ---- START SCREEN ----
+      const plateInput = $("plate-input");
+      const charCount = $("char-count");
+      const startMsg = $("start-msg");
+
+      plateInput.addEventListener("input", () => {
+        const len = plateInput.value.length;
+        charCount.textContent = `${len} / 500`;
+        charCount.style.color = len > 500 ? "var(--alert)" : "var(--ink-soft)";
+        if (!startMsg.classList.contains("hidden")) startMsg.classList.add("hidden");
+      });
+
+      function showStartMsg(text, isInfo = false) {
+        startMsg.textContent = text;
+        startMsg.classList.toggle("info", isInfo);
+        startMsg.classList.remove("hidden");
+      }
+
+      $("btn-sample").addEventListener("click", () => {
+        loadLevelIntoPlan(SAMPLE_LEVEL, "sample", "");
+      });
+
+      $("btn-build").addEventListener("click", async () => {
+        const text = plateInput.value.trim();
+        if (!text) {
+          showStartMsg("Write a line or two about tonight first, or tap \"Try a sample evening\".");
+          plateInput.focus();
+          return;
+        }
+        if (text.length > 500) {
+          showStartMsg(`Please trim that under 500 characters (currently ${text.length}).`);
+          plateInput.focus();
+          return;
+        }
+
+        startMsg.classList.add("hidden");
+        $("building-line").textContent = "Turning your evening into paper slips…";
+        showScreen("building");
+
+        try {
+          const resp = await fetch("/api/game", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ mode: "level", text })
+          });
+          const data = await resp.json().catch(() => null);
+
+          if (resp.status === 400 && data?.message) {
+            showScreen("start");
+            showStartMsg(data.message);
+            return;
+          }
+
+          if (data && Array.isArray(data.tasks) && Array.isArray(data.pings)) {
+            const source = data.source === "ai" ? "ai" : "sample";
+            const notice = data.message || (data.rateLimited
+              ? "Hit a rate limit (429), so we loaded the sample evening."
+              : "");
+            loadLevelIntoPlan({ tasks: data.tasks, pings: data.pings }, source, notice);
+            return;
+          }
+
+          loadLevelIntoPlan(
+            SAMPLE_LEVEL,
+            "sample",
+            "Couldn't reach the AI builder, so we loaded the sample evening."
+          );
+        } catch {
+          loadLevelIntoPlan(
+            SAMPLE_LEVEL,
+            "sample",
+            "Couldn't reach the server, so we loaded the sample evening."
+          );
+        }
+      });
+
+      // ---- PLANNING SCREEN ----
+      function loadLevelIntoPlan(level, source, notice) {
+        state.level = {
+          tasks: level.tasks.map((t) => ({ ...t })),
+          pings: level.pings.map((p) => ({ ...p }))
+        };
+        state.levelSource = source;
+        state.levelNotice = notice || "";
+        state.plannedOrder = state.level.tasks.map((t) => ({ ...t }));
+        state.reviewCache = null;
+
+        const badge = $("plan-source-badge");
+        badge.textContent = source === "ai" ? "AI-built" : "Sample";
+        badge.className = `badge ${source === "ai" ? "ai" : "sample"}`;
+
+        const noticeEl = $("plan-notice");
+        if (state.levelNotice) {
+          noticeEl.textContent = state.levelNotice;
+          noticeEl.classList.remove("hidden");
+        } else {
+          noticeEl.classList.add("hidden");
+        }
+
+        const mustMin = state.plannedOrder
+          .filter((t) => t.mustDo)
+          .reduce((acc, t) => acc + t.minutes, 0);
+        const totalMin = state.plannedOrder.reduce((acc, t) => acc + t.minutes, 0);
+        $("plan-summary").textContent =
+          `${mustMin} min must-do (${totalMin} min total) inside a 360 min evening.`;
+
+        renderPlanList();
+        showScreen("plan");
+      }
+
+      let dragIndex = -1;
+      function renderPlanList() {
+        const list = $("plan-list");
+        list.innerHTML = "";
+
+        state.plannedOrder.forEach((task, idx) => {
+          const li = document.createElement("li");
+          li.className = "plan-item";
+          li.draggable = true;
+          li.dataset.index = String(idx);
+
+          const typeBadge = task.mustDo
+            ? `<span class="slip-tag must">★ Must-do</span>`
+            : `<span class="slip-tag opt">○ Optional</span>`;
+
+          li.innerHTML = `
+            <span class="plan-rank">${idx + 1}</span>
+            <div class="plan-meta">
+              <div class="plan-title">${escapeHtml(task.title)}</div>
+              <div class="plan-sub">
+                ${typeBadge}
+                <span>${task.minutes} min</span>
+                <span>due ${formatClock12(parseTimeToMin(task.deadline))}</span>
+              </div>
+            </div>
+            <div class="plan-arrows">
+              <button type="button" class="btn btn-icon move-up" aria-label="Move ${escapeHtml(task.title)} up" ${idx === 0 ? "disabled" : ""}>▲</button>
+              <button type="button" class="btn btn-icon move-down" aria-label="Move ${escapeHtml(task.title)} down" ${idx === state.plannedOrder.length - 1 ? "disabled" : ""}>▼</button>
+            </div>
+          `;
+
+          li.querySelector(".move-up").addEventListener("click", () => moveTask(idx, idx - 1));
+          li.querySelector(".move-down").addEventListener("click", () => moveTask(idx, idx + 1));
+
+          li.addEventListener("dragstart", () => {
+            dragIndex = idx;
+            li.classList.add("dragging");
+          });
+          li.addEventListener("dragend", () => {
+            dragIndex = -1;
+            li.classList.remove("dragging");
+          });
+          li.addEventListener("dragover", (e) => {
+            e.preventDefault();
+          });
+          li.addEventListener("drop", (e) => {
+            e.preventDefault();
+            if (dragIndex !== -1 && dragIndex !== idx) {
+              moveTask(dragIndex, idx);
+            }
+          });
+
+          list.appendChild(li);
+        });
+      }
+
+      function moveTask(from, to) {
+        if (to < 0 || to >= state.plannedOrder.length) return;
+        const [item] = state.plannedOrder.splice(from, 1);
+        state.plannedOrder.splice(to, 0, item);
+        renderPlanList();
+      }
+
+      $("btn-back-start").addEventListener("click", () => showScreen("start"));
+      $("btn-start-play").addEventListener("click", startRun);
+
+      // ---- PLAYING LOOP ----
+      function startRun() {
+        state.clockMin = DAY_START;
+        state.energy = 100;
+        state.tasks = state.plannedOrder.map((t) => ({
+          ...t,
+          deadlineMin: parseTimeToMin(t.deadline),
+          progress: 0,
+          done: false,
+          late: false,
+          lateNotified: false
+        }));
+        state.pings = state.level.pings
+          .map((p) => ({
+            ...p,
+            atMin: parseTimeToMin(p.at),
+            status: "pending", // pending | active | replied | ignored | expired | missed_silent
+            remaining: PING_WAIT_MIN
+          }))
+          .sort((a, b) => a.atMin - b.atMin);
+
+        state.activeTaskId = null;
+        state.activePingIndex = -1;
+        state.silenced = false;
+        state.paused = false;
+        state.urgentHandled = false;
+        state.urgentMissed = false;
+        state.log = [];
+        state.lastSkyStage = "afternoon";
+        state.lowEnergyWarned = false;
+        state.reviewCache = null;
+
+        const playBadge = $("play-source-badge");
+        playBadge.textContent = state.levelSource === "ai" ? "AI-built" : "Sample";
+        playBadge.className = `badge ${state.levelSource === "ai" ? "ai" : "sample"}`;
+
+        $("btn-silence").setAttribute("aria-pressed", "false");
+        $("btn-silence").textContent = "Silence: Off";
+        $("pause-overlay").classList.add("hidden");
+
+        setReaction("Pick a paper slip to get moving.");
+        renderSlips();
+        renderPhone();
+        renderHud();
+        showScreen("play");
+
+        state.lastTimestamp = performance.now();
+        if (state.rafId) cancelAnimationFrame(state.rafId);
+        state.rafId = requestAnimationFrame(loop);
+      }
+
+      function stopLoop() {
+        if (state.rafId) {
+          cancelAnimationFrame(state.rafId);
+          state.rafId = null;
+        }
+      }
+
+      function advanceClockBy(gameDelta, isWorking) {
+        const remainingDay = DAY_END - state.clockMin;
+        const step = Math.min(Math.max(0, gameDelta), remainingDay);
+        if (step <= 0) return;
+
+        state.clockMin += step;
+
+        // Work progress & energy drain
+        if (isWorking && state.activeTaskId) {
+          const task = state.tasks.find((t) => t.id === state.activeTaskId);
+          if (task && !task.done) {
+            const speed = state.energy < LOW_ENERGY_THRESHOLD ? 0.5 : 1.0;
+            if (state.energy < LOW_ENERGY_THRESHOLD && !state.lowEnergyWarned) {
+              state.lowEnergyWarned = true;
+              setReaction("Reading the same line again...");
+            }
+            task.progress = Math.min(task.minutes, task.progress + step * speed);
+            state.energy = Math.max(0, state.energy - step * ENERGY_DRAIN_PER_MIN);
+
+            if (task.progress >= task.minutes) {
+              task.done = true;
+              task.late = state.clockMin > task.deadlineMin;
+              state.activeTaskId = null;
+              addLog("finish", task.title);
+              setReaction("One less thing.");
+              playTone(580, 0.14, "triangle", 0.06);
+              renderSlips();
+            }
+          }
+        }
+
+        // Check deadlines passed
+        for (const t of state.tasks) {
+          if (!t.done && !t.lateNotified && state.clockMin > t.deadlineMin) {
+            t.lateNotified = true;
+            setReaction("It's late. Half marks if you finish.");
+            addLog("deadline_missed", t.title);
+            renderSlips();
+          }
+        }
+
+        // Advance active ping timer
+        if (state.activePingIndex !== -1) {
+          const ping = state.pings[state.activePingIndex];
+          if (ping && ping.status === "active") {
+            ping.remaining -= step;
+            if (ping.remaining <= 0) {
+              ping.status = "expired";
+              state.activePingIndex = -1;
+              if (ping.urgent) {
+                state.urgentMissed = true;
+                addLog("urgent_missed", ping.from, true);
+                setReaction("That one mattered.");
+                playTone(210, 0.22, "sawtooth", 0.04);
+              } else {
+                addLog("ping_expired", ping.from, false);
+              }
+              renderPhone();
+            }
+          }
+        }
+
+        // Check newly arriving pings
+        for (let i = 0; i < state.pings.length; i += 1) {
+          const p = state.pings[i];
+          if (p.status === "pending" && state.clockMin >= p.atMin) {
+            if (state.silenced) {
+              p.status = "missed_silent";
+              if (p.urgent) {
+                state.urgentMissed = true;
+                addLog("urgent_missed", p.from, true);
+                setReaction("That one mattered.");
+              }
+            } else if (state.activePingIndex === -1) {
+              p.status = "active";
+              p.remaining = PING_WAIT_MIN;
+              state.activePingIndex = i;
+              playTone(p.urgent ? 720 : 440, 0.12, p.urgent ? "square" : "sine", 0.04);
+              renderPhone();
+            }
+          }
+        }
+
+        if (state.clockMin >= DAY_END) {
+          finishRun();
+        }
+      }
+
+      function loop(now) {
+        if (state.screen !== "play") return;
+        const dtSec = Math.min(0.25, Math.max(0, (now - state.lastTimestamp) / 1000));
+        state.lastTimestamp = now;
+
+        if (!state.paused) {
+          const gameDelta = dtSec * GAME_MIN_PER_REAL_SEC;
+          advanceClockBy(gameDelta, Boolean(state.activeTaskId));
+          renderHud();
+          renderActiveSlipProgress();
+          renderPingTimer();
+        }
+
+        if (state.screen === "play") {
+          state.rafId = requestAnimationFrame(loop);
+        }
+      }
+
+      function renderHud() {
+        $("clock-display").textContent = formatClock12(state.clockMin);
+        const pct = Math.min(100, Math.max(0, ((state.clockMin - DAY_START) / TOTAL_GAME_MIN) * 100));
+        $("clock-progress").style.width = `${pct}%`;
+
+        const skyInfo = getSkyInfo(state.clockMin);
+        const skyEl = $("play-sky");
+        if (skyInfo.stage !== state.lastSkyStage) {
+          state.lastSkyStage = skyInfo.stage;
+          skyEl.dataset.stage = skyInfo.stage;
+          $("sky-line").textContent = skyInfo.line;
+        } else {
+          $("sky-line").textContent = skyInfo.line;
+        }
+
+        // Orb arc across window
+        const orbLeft = 14 + pct * 0.68;
+        const orbTop = pct < 55
+          ? 16 + pct * 0.85
+          : 62 - (pct - 55) * 1.05;
+        $("sky-orb").style.left = `${orbLeft}%`;
+        $("sky-orb").style.top = `${Math.max(12, Math.min(68, orbTop))}%`;
+
+        // Energy & Mug liquid
+        const eRound = Math.round(state.energy);
+        $("energy-text").textContent = `${eRound} / 100`;
+        const eFill = $("energy-fill");
+        eFill.style.width = `${eRound}%`;
+        eFill.classList.toggle("low", state.energy < LOW_ENERGY_THRESHOLD);
+
+        const liqHeight = Math.max(0, Math.round((state.energy / 100) * 38));
+        const liqY = 19 + (38 - liqHeight);
+        $("mug-liquid").setAttribute("y", String(liqY));
+        $("mug-liquid").setAttribute("height", String(liqHeight));
+
+        const active = state.tasks.find((t) => t.id === state.activeTaskId);
+        $("active-task-label").textContent = active
+          ? `Working: ${active.title}${state.energy < LOW_ENERGY_THRESHOLD ? " (half speed)" : ""}`
+          : "Tap a slip to work";
+
+        const pendingCount = state.pings.filter((p) => p.status === "pending").length;
+        $("phone-count").textContent = `(${pendingCount} later)`;
+      }
+
+      function renderSlips() {
+        const container = $("slips-container");
+        container.innerHTML = "";
+
+        state.tasks.forEach((task, idx) => {
+          const isWorking = task.id === state.activeTaskId;
+          const isLate = !task.done && state.clockMin > task.deadlineMin;
+          const pct = Math.min(100, Math.round((task.progress / task.minutes) * 100));
+          const leftMin = Math.max(0, Math.ceil(task.minutes - task.progress));
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = [
+            "task-slip",
+            task.mustDo ? "must" : "opt",
+            isWorking ? "working" : "",
+            task.done ? "done" : "",
+            isLate ? "late" : ""
+          ].filter(Boolean).join(" ");
+          btn.disabled = task.done;
+          btn.dataset.taskId = task.id;
+
+          let statusText = `${leftMin}m left`;
+          if (task.done) statusText = task.late ? "Done — late (half)" : "Done — on time";
+          else if (isLate) statusText = `${leftMin}m left · Late (half)`;
+          else if (isWorking) statusText = `${leftMin}m left · Working`;
+
+          btn.innerHTML = `
+            <div class="slip-top">
+              <span class="slip-title">${idx + 1}. ${escapeHtml(task.title)}</span>
+              <span class="slip-tag ${task.mustDo ? "must" : "opt"}">${task.mustDo ? "★ Must-do" : "○ Optional"}</span>
+            </div>
+            <div class="slip-meta">
+              <span>due ${formatClock12(task.deadlineMin)}</span>
+              <span class="slip-status">${statusText}</span>
+            </div>
+            <div class="pencil-track" aria-hidden="true">
+              <div class="pencil-fill" style="width:${pct}%;"></div>
+            </div>
+          `;
+
+          btn.addEventListener("click", () => selectTask(task.id));
+          container.appendChild(btn);
+        });
+      }
+
+      function renderActiveSlipProgress() {
+        if (!state.activeTaskId) return;
+        const task = state.tasks.find((t) => t.id === state.activeTaskId);
+        if (!task) return;
+        const el = document.querySelector(`.task-slip[data-task-id="${task.id}"]`);
+        if (!el) return;
+        const pct = Math.min(100, Math.round((task.progress / task.minutes) * 100));
+        const leftMin = Math.max(0, Math.ceil(task.minutes - task.progress));
+        const isLate = !task.done && state.clockMin > task.deadlineMin;
+        el.querySelector(".pencil-fill").style.width = `${pct}%`;
+        el.querySelector(".slip-status").textContent = isLate
+          ? `${leftMin}m left · Late (half)`
+          : `${leftMin}m left · Working`;
+      }
+
+      function selectTask(taskId) {
+        if (state.paused || state.screen !== "play") return;
+        const next = state.tasks.find((t) => t.id === taskId);
+        if (!next || next.done) return;
+        if (state.activeTaskId === taskId) return;
+
+        const prev = state.tasks.find((t) => t.id === state.activeTaskId);
+        if (prev && !prev.done) {
+          addLog("switch", next.title);
+          setReaction("Wait, where was I? (-5m switch)");
+          playTone(290, 0.08, "sine", 0.04);
+          advanceClockBy(SWITCH_COST, false);
+        } else {
+          addLog("work", next.title);
+          playTone(420, 0.06, "sine", 0.04);
+        }
+
+        if (state.screen !== "play") return;
+        state.activeTaskId = taskId;
+        renderSlips();
+        renderHud();
+      }
+
+      // Break button
+      $("btn-break").addEventListener("click", () => {
+        if (state.paused || state.screen !== "play") return;
+        state.activeTaskId = null;
+        state.energy = Math.min(100, state.energy + BREAK_ENERGY);
+        state.lowEnergyWarned = false;
+        addLog("break", "30m break");
+        setReaction("Water, stretch, back.");
+        playTone(500, 0.12, "triangle", 0.05);
+        advanceClockBy(BREAK_MIN, false);
+        if (state.screen === "play") {
+          renderSlips();
+          renderPhone();
+          renderHud();
+        }
+      });
+
+      // Silence toggle
+      $("btn-silence").addEventListener("click", () => {
+        if (state.screen !== "play") return;
+        state.silenced = !state.silenced;
+        const btn = $("btn-silence");
+        btn.setAttribute("aria-pressed", String(state.silenced));
+        btn.textContent = state.silenced ? "Silence: On" : "Silence: Off";
+        addLog(state.silenced ? "silence_on" : "silence_off");
+        if (state.silenced) {
+          setReaction("Quiet. Suspiciously quiet.");
+        } else {
+          setReaction("Phone back on.");
+        }
+        renderPhone();
+      });
+
+      function renderPhone() {
+        const screen = $("phone-screen");
+        if (state.silenced) {
+          screen.innerHTML = `<p class="phone-idle">Silenced. No pings shown (urgent ones still count as missed if they arrive).</p>`;
+          return;
+        }
+        if (state.activePingIndex === -1) {
+          screen.innerHTML = `<p class="phone-idle">No pings right now.</p>`;
+          return;
+        }
+        const p = state.pings[state.activePingIndex];
+        const pct = Math.max(0, Math.min(100, (p.remaining / PING_WAIT_MIN) * 100));
+        screen.innerHTML = `
+          <div class="ping-card ${p.urgent ? "urgent" : ""}">
+            <div class="ping-header">
+              <span>${escapeHtml(p.from)}</span>
+              ${p.urgent ? `<span class="badge alert">▲ Urgent</span>` : `<span>Ping</span>`}
+            </div>
+            <p class="ping-text">${escapeHtml(p.text)}</p>
+            <div class="ping-timer" aria-hidden="true">
+              <div id="ping-timer-fill" class="ping-timer-fill" style="width:${pct}%;"></div>
+            </div>
+            <div class="ping-actions">
+              <button id="btn-reply" type="button" class="btn btn-primary btn-small">Reply (-15m)</button>
+              <button id="btn-ignore" type="button" class="btn btn-small">Ignore (-5m)</button>
+            </div>
+          </div>
+        `;
+        $("btn-reply").addEventListener("click", () => handlePing("reply"));
+        $("btn-ignore").addEventListener("click", () => handlePing("ignore"));
+      }
+
+      function renderPingTimer() {
+        if (state.silenced || state.activePingIndex === -1) return;
+        const fill = $("ping-timer-fill");
+        if (!fill) return;
+        const p = state.pings[state.activePingIndex];
+        const pct = Math.max(0, Math.min(100, (p.remaining / PING_WAIT_MIN) * 100));
+        fill.style.width = `${pct}%`;
+      }
+
+      function handlePing(choice) {
+        if (state.activePingIndex === -1 || state.paused) return;
+        const p = state.pings[state.activePingIndex];
+        state.activePingIndex = -1;
+
+        if (choice === "reply") {
+          p.status = "replied";
+          if (p.urgent) state.urgentHandled = true;
+          addLog("reply", p.from, p.urgent);
+          setReaction(p.urgent ? "Good catch on the urgent ping." : "Replied. Back to it.");
+          playTone(540, 0.08, "sine", 0.05);
+          advanceClockBy(REPLY_COST, false);
+        } else {
+          p.status = "ignored";
+          if (p.urgent) {
+            state.urgentMissed = true;
+            addLog("urgent_missed", p.from, true);
+            setReaction("That one mattered.");
+            playTone(210, 0.2, "sawtooth", 0.04);
+          } else {
+            addLog("ignore", p.from, false);
+            setReaction("Ignored (-5m focus).");
+          }
+          advanceClockBy(IGNORE_COST, false);
+        }
+
+        if (state.screen === "play") {
+          renderPhone();
+          renderHud();
+        }
+      }
+
+      // Sound toggle
+      $("btn-sound").addEventListener("click", () => {
+        state.soundOn = !state.soundOn;
+        const btn = $("btn-sound");
+        btn.setAttribute("aria-pressed", String(state.soundOn));
+        btn.textContent = state.soundOn ? "Sound: On" : "Sound: Off";
+        if (state.soundOn) playTone(520, 0.08, "sine", 0.04);
+      });
+
+      // Pause / resume + visibilitychange
+      function setPaused(paused, reason = "Take a breath. Your evening is waiting.") {
+        if (state.screen !== "play") return;
+        state.paused = paused;
+        $("pause-reason").textContent = reason;
+        $("pause-overlay").classList.toggle("hidden", !paused);
+        if (!paused) state.lastTimestamp = performance.now();
+      }
+
+      $("btn-pause").addEventListener("click", () => setPaused(true));
+      $("btn-resume").addEventListener("click", () => setPaused(false));
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden && state.screen === "play" && !state.paused) {
+          setPaused(true, "Paused while this tab was hidden.");
+        }
+      });
+
+      // Keyboard shortcuts
+      document.addEventListener("keydown", (e) => {
+        if (state.screen !== "play" || state.paused) return;
+        if (e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT") return;
+        const key = e.key.toLowerCase();
+        if (key >= "1" && key <= "6") {
+          const idx = Number(key) - 1;
+          if (state.tasks[idx]) selectTask(state.tasks[idx].id);
+        } else if (key === "b") {
+          $("btn-break").click();
+        } else if (key === "s") {
+          $("btn-silence").click();
+        }
+      });
+
+      // ---- SCORING & RESULT ----
+      function computeScore() {
+        const mustTasks = state.tasks.filter((t) => t.mustDo);
+        const optTasks = state.tasks.filter((t) => !t.mustDo);
+
+        const mustMax = optTasks.length === 0 ? 80 : 60;
+        const optMax = optTasks.length === 0 ? 0 : 20;
+
+        let mustEarned = 0;
+        if (mustTasks.length > 0) {
+          const each = mustMax / mustTasks.length;
+          for (const t of mustTasks) {
+            if (t.done) mustEarned += t.late ? each * 0.5 : each;
+          }
+        }
+
+        let optEarned = 0;
+        if (optTasks.length > 0) {
+          const each = optMax / optTasks.length;
+          for (const t of optTasks) {
+            if (t.done) optEarned += t.late ? each * 0.5 : each;
+          }
+        }
+
+        const energyPts = (Math.max(0, Math.min(100, state.energy)) / 100) * 10;
+        const urgentPts = state.urgentHandled ? 10 : 0;
+
+        const total = Math.max(0, Math.min(100, Math.round(mustEarned + optEarned + energyPts + urgentPts)));
+
+        return {
+          total,
+          mustEarned: Math.round(mustEarned),
+          mustMax,
+          optEarned: Math.round(optEarned),
+          optMax,
+          energyPts: Math.round(energyPts),
+          urgentPts
+        };
+      }
+
+      function getEnding(score) {
+        if (score >= 85) return { title: "Calm finisher", msg: "You picked well and still had energy left." };
+        if (score >= 60) return { title: "Made it", msg: "Messy in places, but what mattered got done." };
+        if (score >= 35) return { title: "Close call", msg: "Try doing the earliest must-do first." };
+        return { title: "Long night", msg: "Tonight got away. Replay with a new order." };
+      }
+
+      function finishRun() {
+        stopLoop();
+        const score = computeScore();
+        const ending = getEnding(score.total);
+
+        const badge = $("result-source-badge");
+        badge.textContent = state.levelSource === "ai" ? "AI-built" : "Sample";
+        badge.className = `badge ${state.levelSource === "ai" ? "ai" : "sample"}`;
+
+        $("final-score").textContent = String(score.total);
+        $("ending-title").textContent = ending.title;
+        $("ending-msg").textContent = ending.msg;
+
+        const bGrid = $("breakdown-grid");
+        bGrid.innerHTML = `
+          <div class="breakdown-cell">
+            <div class="breakdown-label">Must-do</div>
+            <div class="breakdown-val">${score.mustEarned} / ${score.mustMax}</div>
+          </div>
+          ${score.optMax > 0 ? `
+          <div class="breakdown-cell">
+            <div class="breakdown-label">Optional</div>
+            <div class="breakdown-val">${score.optEarned} / ${score.optMax}</div>
+          </div>` : ""}
+          <div class="breakdown-cell">
+            <div class="breakdown-label">Energy left</div>
+            <div class="breakdown-val">${score.energyPts} / 10</div>
+          </div>
+          <div class="breakdown-cell">
+            <div class="breakdown-label">Urgent ping</div>
+            <div class="breakdown-val">${score.urgentPts} / 10</div>
+          </div>
+        `;
+
+        const doneList = $("done-list");
+        const slippedList = $("slipped-list");
+        doneList.innerHTML = "";
+        slippedList.innerHTML = "";
+
+        const done = state.tasks.filter((t) => t.done);
+        const slipped = state.tasks.filter((t) => !t.done);
+
+        if (done.length === 0) {
+          doneList.innerHTML = `<li>Nothing finished by 10 PM.</li>`;
+        } else {
+          done.forEach((t) => {
+            const li = document.createElement("li");
+            li.textContent = `${t.title} (${t.late ? "late, half marks" : "on time"})`;
+            doneList.appendChild(li);
+          });
+        }
+
+        if (slipped.length === 0) {
+          slippedList.innerHTML = `<li>Nothing slipped!</li>`;
+        } else {
+          slipped.forEach((t) => {
+            const pct = Math.round((t.progress / t.minutes) * 100);
+            const li = document.createElement("li");
+            li.textContent = `${t.title} (${pct}% done)`;
+            slippedList.appendChild(li);
+          });
+        }
+
+        showScreen("result");
+        fetchReview(score);
+      }
+
+      async function fetchReview(score) {
+        $("review-loading").classList.remove("hidden");
+        $("review-content").classList.add("hidden");
+        $("review-notice").classList.add("hidden");
+        $("review-badge").textContent = "Thinking…";
+        $("review-badge").className = "badge";
+
+        try {
+          const resp = await fetch("/api/game", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              mode: "review",
+              tasks: state.tasks.map((t) => ({
+                id: t.id,
+                title: t.title,
+                minutes: t.minutes,
+                deadline: t.deadline,
+                mustDo: t.mustDo,
+                done: t.done,
+                late: t.late
+              })),
+              score,
+              log: state.log
+            })
+          });
+          const data = await resp.json().catch(() => null);
+          if (data && Array.isArray(data.observations)) {
+            renderReview(data, data.source === "ai" ? "ai" : "local", data.message || "");
+            return;
+          }
+          renderLocalReviewFallback(score, "Couldn't reach the AI reviewer — showing a quick rule-based recap.");
+        } catch {
+          renderLocalReviewFallback(score, "Offline or no API server — showing a quick rule-based recap.");
+        }
+      }
+
+      function renderLocalReviewFallback(score, notice) {
+        const switches = state.log.filter((e) => e.action === "switch").length;
+        const breaks = state.log.filter((e) => e.action === "break").length;
+        const betterOrder = [...state.tasks]
+          .sort((a, b) => {
+            if (a.mustDo !== b.mustDo) return a.mustDo ? -1 : 1;
+            return a.deadlineMin - b.deadlineMin;
+          })
+          .map((t) => t.id);
+
+        const obs = [
+          switches >= 3
+            ? `You switched ${switches} times, costing ${switches * 5} game minutes.`
+            : `You kept switching low (${switches}), saving focus.`,
+          breaks === 0
+            ? "You skipped breaks; low energy halves your work speed."
+            : `You took ${breaks} break${breaks === 1 ? "" : "s"} to keep your energy up.`,
+          state.urgentHandled
+            ? "You replied to the urgent ping in time (+10 points)."
+            : "The urgent ping got missed this run."
+        ];
+        const tip = score.total >= 80
+          ? "Solid pacing. Protect your energy and watch for urgent pings."
+          : "Start with the earliest must-do before touching optional slips.";
+
+        renderReview({ observations: obs, betterOrder, tip }, "local", notice);
+      }
+
+      function renderReview(review, source, notice) {
+        $("review-loading").classList.add("hidden");
+        $("review-content").classList.remove("hidden");
+
+        const badge = $("review-badge");
+        badge.textContent = source === "ai" ? "AI review" : "Rule-based recap";
+        badge.className = `badge ${source === "ai" ? "ai" : "sample"}`;
+
+        const noticeEl = $("review-notice");
+        if (notice) {
+          noticeEl.textContent = notice;
+          noticeEl.classList.remove("hidden");
+        } else {
+          noticeEl.classList.add("hidden");
+        }
+
+        const obsEl = $("review-obs");
+        obsEl.innerHTML = "";
+        (review.observations || []).slice(0, 3).forEach((line) => {
+          const li = document.createElement("li");
+          li.textContent = line;
+          obsEl.appendChild(li);
+        });
+
+        const orderEl = $("review-order");
+        orderEl.innerHTML = "";
+        const map = new Map(state.tasks.map((t) => [t.id, t.title]));
+        const orderIds = Array.isArray(review.betterOrder) && review.betterOrder.length > 0
+          ? review.betterOrder
+          : state.tasks.map((t) => t.id);
+
+        orderIds.forEach((id, i) => {
+          const title = map.get(id);
+          if (!title) return;
+          const chip = document.createElement("span");
+          chip.className = "order-chip";
+          chip.textContent = `${i + 1}. ${title}`;
+          orderEl.appendChild(chip);
+        });
+
+        $("review-tip").textContent = review.tip || "";
+      }
+
+      // Replay (zero AI calls!) and New evening
+      $("btn-replay").addEventListener("click", () => {
+        if (!state.level) {
+          showScreen("start");
+          return;
+        }
+        loadLevelIntoPlan(
+          state.level,
+          state.levelSource,
+          "Replaying the exact same evening — no new AI call used."
+        );
+      });
+
+      $("btn-new").addEventListener("click", () => {
+        plateInput.value = "";
+        charCount.textContent = "0 / 500";
+        startMsg.classList.add("hidden");
+        showScreen("start");
+      });
+    })();
+  </script>
+</body>
+</html>
