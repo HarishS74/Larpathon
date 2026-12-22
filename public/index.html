@@ -9,22 +9,29 @@
   <link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,600;0,700;1,500&family=Bebas+Neue&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #F3F8FB;
-      --surface: #FFFFFF;
-      --panel: #E3EFF5;
-      --border: #B8CDD9;
-      --text: #12303F;
-      --muted: #4A6676;
-      --primary: #0F6E7D;
-      --player: #1F4E79;
-      --boss: #5B5FA8;
-      --signal: #FFB703;
-      --damage: #C8384B;
-      --success: #1E7F5C;
+      --bg: #141018;
+      --surface: #2B1055;
+      --panel: #0B132B;
+      --border: #5A6472;
+      --text: #FFFFFF;
+      --text-secondary: #F4F1EA;
+      --muted: #F4F1EA;
+      --disabled: #5A6472;
+      --primary: #00E5FF;
+      --player: #00E5FF;
+      --boss: #FF4FA0;
+      --signal: #FF4F7A;
+      --warm: #FF7A59;
+      --violet: #8B3DFF;
+      --warn: #FFD36E;
+      --damage: #FF4F7A;
+      --success: #19C3C0;
+      --grad-cta: linear-gradient(90deg, #FF4F7A, #FF7A59, #FFD36E);
+      --grad-bg: linear-gradient(180deg, #2B1055, #0B132B);
       --head: "Bebas Neue", Impact, "Arial Narrow", sans-serif;
       --body: "Barlow", system-ui, -apple-system, sans-serif;
       --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      --focus: 3px solid #0F6E7D;
+      --focus: 3px solid #00E5FF;
     }
 
     *, *::before, *::after { box-sizing: border-box; }
@@ -32,7 +39,8 @@
     html, body {
       margin: 0;
       padding: 0;
-      background: var(--bg);
+      background-color: var(--bg);
+      background-image: var(--grad-bg);
       color: var(--text);
       font-family: var(--body);
       font-size: 16px;
@@ -87,17 +95,17 @@
       letter-spacing: 0.05em;
       min-height: 46px;
       padding: 8px 22px;
-      border: 2px solid var(--text);
+      border: 2px solid var(--signal);
       border-radius: 6px;
-      background: var(--signal);
-      color: var(--text);
+      background: var(--grad-cta);
+      color: var(--panel);
       cursor: pointer;
       transition: transform 110ms ease, background-color 110ms ease;
     }
 
     button:hover:not(:disabled) {
       transform: translateY(-1px);
-      background: #F0AA00;
+      background: var(--warm);
     }
 
     button:active:not(:disabled) {
@@ -110,15 +118,15 @@
     }
 
     button.ghost {
-      background: var(--surface);
+      background: var(--violet);
       color: var(--text);
-      border: 2px solid var(--border);
+      border: 2px solid var(--violet);
     }
 
     button.ghost:hover:not(:disabled) {
-      background: var(--panel);
-      border-color: var(--primary);
-      color: var(--primary);
+      background: var(--surface);
+      border-color: var(--boss);
+      color: var(--text);
     }
 
     button.small {
@@ -131,9 +139,9 @@
       font-size: 1.8rem;
       min-height: 58px;
       padding: 12px 42px;
-      background: var(--signal);
-      color: var(--text);
-      border: 2px solid var(--text);
+      background: var(--grad-cta);
+      color: var(--panel);
+      border: 2px solid var(--warn);
     }
 
     /* Full-screen transient hit / sabotage flash (flat solid tints, no glow) */
@@ -146,17 +154,17 @@
     }
 
     .flash-layer.damage {
-      background: rgba(200, 56, 75, 0.22);
+      background: rgba(255, 79, 122, 0.28);
       animation: hitFlash 260ms ease-out;
     }
 
     .flash-layer.sabotage {
-      background: rgba(200, 56, 75, 0.3);
+      background: rgba(255, 79, 122, 0.4);
       animation: sabFlash 380ms ease-out;
     }
 
     .flash-layer.mint {
-      background: rgba(30, 127, 92, 0.18);
+      background: rgba(25, 195, 192, 0.25);
       animation: hitFlash 240ms ease-out;
     }
 
@@ -420,7 +428,7 @@
       position: absolute;
       inset: 0 auto 0 0;
       width: 100%;
-      background: var(--signal);
+      background: var(--grad-cta);
       transition: width 750ms cubic-bezier(0.22, 1, 0.36, 1) 180ms;
     }
 
@@ -542,9 +550,9 @@
     }
 
     .tag-sharp.combo-armed {
-      background: var(--signal);
-      color: var(--text);
-      border-color: var(--text);
+      background: var(--grad-cta);
+      color: var(--panel);
+      border-color: var(--warn);
     }
 
     .tag-sharp.mood-angry { border-color: var(--damage); color: var(--damage); }
@@ -626,8 +634,8 @@
       color: var(--text);
     }
 
-    .score-chip.good { background: var(--success); color: #FFFFFF; }
-    .score-chip.weak { background: var(--damage); color: #FFFFFF; }
+    .score-chip.good { background: var(--success); color: var(--panel); }
+    .score-chip.weak { background: var(--damage); color: var(--text); }
 
     .q-title {
       font-family: var(--body);
@@ -699,14 +707,14 @@
     }
 
     .line-target.hit-right {
-      background: #E4F4EE;
-      color: #104632;
+      background: var(--panel);
+      color: var(--success);
       border-left: 4px solid var(--success);
     }
 
     .line-target.hit-wrong {
-      background: #FCEAED;
-      color: #7A1A27;
+      background: var(--surface);
+      color: var(--warn);
       border-left: 4px solid var(--damage);
     }
 
@@ -755,15 +763,15 @@
 
     .sys-msg.is-error {
       border-left-color: var(--damage);
-      background: #FCEAED;
-      color: #7A1A27;
+      background: var(--surface);
+      color: var(--warn);
     }
 
     /* Fullscreen Overlays: VS intro, Round banner, PASSED/FAILED zoom */
     .splash-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(243, 248, 251, 0.94);
+      background: rgba(11, 19, 43, 0.94);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -795,10 +803,10 @@
     .vs-word {
       font-family: var(--head);
       font-size: clamp(3.4rem, 12vw, 5.2rem);
-      color: var(--text);
-      background: var(--signal);
+      color: var(--panel);
+      background: var(--grad-cta);
       padding: 2px 18px;
-      border: 2px solid var(--text);
+      border: 2px solid var(--warn);
       border-radius: 8px;
       line-height: 1;
     }
@@ -1252,39 +1260,39 @@
         } catch {}
       }
 
-      // ---- Original Geometric Boss SVG: The Examiner (cool light theme) ----
+      // ---- Original Geometric Boss SVG: The Examiner (sunset palette) ----
       function examinerSvg(mood) {
-        let visor = "#0F6E7D";
-        let accent = "#5B5FA8";
+        let visor = "#00E5FF";
+        let accent = "#8B3DFF";
         let eyes = "";
         let mouth = "";
 
         if (mood === "calm") {
-          visor = "#0F6E7D";
-          accent = "#5B5FA8";
-          eyes = `<rect x="28" y="42" width="14" height="6" fill="#1E7F5C"/><rect x="58" y="42" width="14" height="6" fill="#1E7F5C"/>`;
-          mouth = `<line x1="39" y1="64" x2="61" y2="64" stroke="#12303F" stroke-width="3"/>`;
+          visor = "#00E5FF";
+          accent = "#8B3DFF";
+          eyes = `<rect x="28" y="42" width="14" height="6" fill="#19C3C0"/><rect x="58" y="42" width="14" height="6" fill="#19C3C0"/>`;
+          mouth = `<line x1="39" y1="64" x2="61" y2="64" stroke="#FFFFFF" stroke-width="3"/>`;
         } else if (mood === "doubtful") {
-          visor = "#5B5FA8";
-          accent = "#5B5FA8";
-          eyes = `<rect x="28" y="44" width="14" height="5" fill="#12303F"/><rect x="58" y="38" width="14" height="9" fill="#12303F"/>`;
-          mouth = `<path d="M38 66 L62 61" stroke="#5B5FA8" stroke-width="3"/>`;
+          visor = "#FFD36E";
+          accent = "#FF7A59";
+          eyes = `<rect x="28" y="44" width="14" height="5" fill="#FFD36E"/><rect x="58" y="38" width="14" height="9" fill="#FFD36E"/>`;
+          mouth = `<path d="M38 66 L62 61" stroke="#FFD36E" stroke-width="3"/>`;
         } else if (mood === "angry") {
-          visor = "#C8384B";
-          accent = "#C8384B";
-          eyes = `<polygon points="26,39 44,46 28,49" fill="#C8384B"/><polygon points="74,39 56,46 72,49" fill="#C8384B"/>`;
-          mouth = `<path d="M36 68 L44 62 L50 67 L56 62 L64 68" stroke="#C8384B" stroke-width="3" fill="none"/>`;
+          visor = "#FF4F7A";
+          accent = "#FF4FA0";
+          eyes = `<polygon points="26,39 44,46 28,49" fill="#FF4F7A"/><polygon points="74,39 56,46 72,49" fill="#FF4F7A"/>`;
+          mouth = `<path d="M36 68 L44 62 L50 67 L56 62 L64 68" stroke="#FF4F7A" stroke-width="3" fill="none"/>`;
         } else {
           // defeated
-          visor = "#4A6676";
-          accent = "#1E7F5C";
-          eyes = `<path d="M29 39 L41 51 M41 39 L29 51 M59 39 L71 51 M71 39 L59 51" stroke="#1E7F5C" stroke-width="3.5"/>`;
-          mouth = `<rect x="42" y="61" width="16" height="8" fill="none" stroke="#4A6676" stroke-width="3"/>`;
+          visor = "#5A6472";
+          accent = "#19C3C0";
+          eyes = `<path d="M29 39 L41 51 M41 39 L29 51 M59 39 L71 51 M71 39 L59 51" stroke="#19C3C0" stroke-width="3.5"/>`;
+          mouth = `<rect x="42" y="61" width="16" height="8" fill="none" stroke="#5A6472" stroke-width="3"/>`;
         }
 
         return `
-          <polygon points="50,6 84,22 90,62 66,92 34,92 10,62 16,22" fill="#FFFFFF" stroke="${accent}" stroke-width="4"/>
-          <polygon points="20,30 80,30 84,54 16,54" fill="#E3EFF5" stroke="${visor}" stroke-width="2.5"/>
+          <polygon points="50,6 84,22 90,62 66,92 34,92 10,62 16,22" fill="#0B132B" stroke="${accent}" stroke-width="4"/>
+          <polygon points="20,30 80,30 84,54 16,54" fill="#2B1055" stroke="${visor}" stroke-width="2.5"/>
           <polygon points="36,6 64,6 58,20 42,20" fill="${accent}"/>
           ${eyes}
           ${mouth}
