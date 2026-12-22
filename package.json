@@ -1,5 +1,5 @@
 {
-  "name": "deadline-juggler",
+  "name": "viva-boss",
   "private": true,
   "scripts": { "start": "node server.js" }
 }

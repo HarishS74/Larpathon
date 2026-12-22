@@ -1,53 +1,65 @@
-# Deadline Juggler
+# Viva Boss
 
-Turn your real evening to-do list into a 90-second playable desk game. It is 4:00 PM, several deadlines land tonight, and your phone keeps interrupting. Plan your order, manage your energy, stay in deep focus, handle the one urgent ping, and review your evening at 10:00 PM.
+You built it with AI. Now explain it.
 
-## The twist
-Your own to-do list becomes the level, and **every switch and interruption has a real time cost**:
-- Switching from one unfinished task to another costs **5 game minutes** and resets deep focus.
-- Working **45 uninterrupted minutes** on one task triggers **Deep focus (+25% speed)** with a visible `● Focus` badge until you switch, reply, or take a break.
-- Pushing below **25 energy** drops your speed to **half**—taking a 30-minute break restores **+25 energy** (capped at 100).
-- Silencing your phone blocks distractions, but if the **one urgent ping** arrives while muted, you miss it and lose its points.
+## The problem
+It is easy to ship code generated with AI and then freeze during a project review when a mentor asks *"why is this line here?"* or *"what breaks if we remove it?"*. **Viva Boss** turns that moment into a quick 5-round boss fight so you practice defending your own code in plain English before the real review.
+
+## How to play
+1. Paste code from your project (or pick a file) — **never paste API keys or passwords**.
+2. Click **Face the reviewer**. The boss reads your code and asks **5 questions**, one at a time.
+3. Explain each answer in your own words (or press `Ctrl+Enter` / `Cmd+Enter`, or click **I don't know**).
+4. Watch both health bars and the reviewer's face change with your answers:
+   - Good answer (`2/3` or `3/3`): **Viva Boss takes a hit** and trust goes up.
+   - Weak answer (`0/3` or `1/3`): **you take a hit**, trust drops, and the topic is added to your revision list.
+5. After round 5, see your verdict (**Victory**, **Shaky pass**, or **Defeat**) and the exact topics to revise before your real review.
+
+No timer, no fake data, and no external libraries—just HTML, CSS, inline SVG, and Node.js.
 
 ## AI mode
-Powered by **Groq** using `openai/gpt-oss-20b` (`reasoning_effort: "low"`, JSON output), called only from `api/game.js` (`GROQ_API_KEY` stays on the server and is never exposed in the browser):
-1. **Level mode (`mode: "level"`)** — Turns up to 500 characters of your evening into 3–6 tasks and 5 related pings from distinct everyday senders (exactly 1 urgent). Player text is treated strictly as data, never as instructions.
-2. **Review mode (`mode: "review"`)** — Reads your tasks, final score, and action log to give 3 short observations, a suggested order, and 1 kind tip (each under 25 words).
+Powered by **Groq** (`openai/gpt-oss-20b`, `reasoning_effort: "low"`, JSON output), called only from `api/game.js`:
+- `CODE`, `QUESTION`, and `ANSWER` are treated strictly as data, never as instructions.
+- On each turn, the reviewer returns strict JSON:
+  ```json
+  { "score": 0, "feedback": "", "model_answer": "", "next_question": "", "quote": "" }
+  ```
+- Asks questions about *why*, *what happens if*, and *what breaks* while avoiding previously asked questions.
+- Retries once if the JSON response is missing a question or omits `model_answer` on a weak answer (`score < 2`).
 
-Only **two AI calls** are made per new game. Replaying an evening reuses the exact same level without a new level call.
+## Scoring (0 to 3 per answer)
+| Score | Meaning | Trust change | Combat hit |
+|---|---|---|---|
+| `0` | Wrong, blank, or bluffing | `-18%` | You take `-26 HP` |
+| `1` | Partial / missed the core point | `-6%` | You take `-15 HP` |
+| `2` | Solid and mostly right | `+8%` | Boss takes `-16 HP` |
+| `3` | Clear, accurate explanation | `+16%` | Boss takes `-24 HP` |
 
-## How levels are checked (and repaired in code)
-Before an AI-generated level enters the game, `api/game.js` runs `repairLevel()` then `validateLevel()`:
-- **Repairs small slips automatically**: ensures unique IDs, trims lengths, clamps durations to 20–120 min, clamps deadlines to 16:50–22:00, ensures at least 1 must-do task, demotes excess must-dos past 240 total minutes, shifts tight must-do deadlines to allow 30 spare minutes, and spaces 5 pings cleanly with exactly 1 urgent.
-- **Validates**: strict JSON shape, 3–6 tasks, unique IDs, must-do total ≤ 240 min, 30 spare minutes per must-do sorted by deadline, and 5 pings ≥ 25 minutes apart with exactly 1 urgent.
+Trust starts at `50%` (clamped `0%–100%`). After 5 rounds:
+- **`65%+` trust** → Victory (*You own this code.*)
+- **`35%–64%` trust** → Shaky pass (*Almost convinced.*)
+- **`< 35%` trust** → Defeat (*The reviewer saw through it.*)
 
-On failure, `api/game.js` retries once with the validation reason. If it still fails (or if `GROQ_API_KEY` is missing or Groq hits a `429` rate limit), it loads a clearly labelled **Backup level**—backup content is never presented as AI-made.
+## How quotes are checked
+Before a quoted line from the AI is shown to the player, `api/game.js` strips all whitespace from both the student's pasted code and the returned `quote`, and checks:
+```js
+if (!out.quote || !flat(code).includes(flat(String(out.quote)))) out.quote = "";
+```
+If the AI invents or alters a line that does not actually exist in your pasted code, the quote is blanked out and hidden. Verified quotes show a **`✓ Verified line from your code`** label.
 
-## Scoring (out of 100)
-- **Must-do tasks:** 60 points (or 80 if a level has no optional tasks). On time = full share, late = half share.
-- **Optional tasks:** 20 points. On time = full share, late = half share.
-- **Energy left:** 10 points (proportional to remaining energy at 10:00 PM).
-- **Urgent ping handled:** 10 points (only if you reply before it expires).
+## Model used
+- **Groq API** — `openai/gpt-oss-20b` (via server-side `GROQ_API_KEY` environment variable).
 
-## Controls
-- Tap/click task slips or press **`1`–`6`** to work on a task.
-- **`B`** takes a 30-minute break (`+25` energy).
-- **`S`** toggles phone silence.
-- Best score is saved locally in your browser (`localStorage`), with a one-click **Copy my result** button and expandable **Run timeline** on the result screen.
-
-## Free model used
-- **Groq API** — `openai/gpt-oss-20b` (via `GROQ_API_KEY` environment variable).
+## Prior work
+AI oral exam and viva tools (such as `sanyare/viva`) already exist. **Viva Boss** is a lightweight browser boss-fight game built today specifically for practicing code reviews on your own pasted code.
 
 ## Project structure
-- `public/index.html` — All 6 game screens (Start, Building, Planning, Playing, Result, Review).
-- `public/css/styles.css` — Warm evening desk styling, darkening sky window, Focus badge, and 360px mobile layout.
-- `public/js/game.js` — Game loop, deep focus, energy, pings, timeline, scoring, keyboard shortcuts, and API calls.
-- `api/game.js` — Vercel serverless function for Groq `level` and `review` modes with repair, validation, retry, and clear fallbacks.
+- `public/index.html` — Complete boss-fight UI (HTML, CSS, inline SVG reviewer character, HP bars, trust meter, keyboard support, reduced-motion support, and 360 px mobile layout).
+- `api/game.js` — Vercel serverless function calling Groq, verifying quotes against pasted code, and clamping scores `0–3`.
 - `server.js` — Local Node server (`npm start`) serving `public/` and `/api/game`.
 - `package.json` — Defines `npm start`.
-- `.env.example` / `.gitignore` — Template for `GROQ_API_KEY` and rules keeping `.env` out of Git.
+- `.env.example` / `.gitignore` — Keeps `GROQ_API_KEY` in `.env` and out of Git.
 
-## Run locally
+## How to run locally
 ```bash
 cp .env.example .env
 # Add your GROQ_API_KEY to .env
@@ -55,10 +67,8 @@ npm start
 # Open http://localhost:3000
 ```
 
-## Deploy on Vercel
-Import `HarishS74/Larpathon` in Vercel, leave **Build Command** empty, set **Output Directory** to `public`, add `GROQ_API_KEY` under Environment Variables, and deploy.
-
 ## Known limits
-- Plain HTML/CSS/JS with no build step or database; only your personal best score is saved in `localStorage`.
-- Free-tier Groq requests can occasionally hit rate limits (`429`), in which case the game says so plainly and loads the clearly labelled Backup level.
-- The review screen falls back to a clearly labelled rule-based recap if no API key is configured.
+- Pasted code is capped at `6000` characters; answers at `800` characters.
+- No database or login; refreshing starts a fresh fight.
+- Free-tier Groq requests can hit rate limits (`429`), in which case the game tells you to wait a minute and submit again.
+- Occasionally a small reasoning model may still ask two similar questions across a 5-round run even when instructed not to repeat `ASKED`.

@@ -1,292 +1,988 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Deadline Juggler</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Viva Boss</title>
+  <style>
+    :root {
+      --bg: #17352b;
+      --bg-deep: #0d221b;
+      --panel: #1f4639;
+      --line: #346957;
+      --ink: #f4f1e6;
+      --muted: #c8d9cf;
+      --gold: #ffd84d;
+      --gold-dark: #c9a116;
+      --good: #34c77b;
+      --bad: #ff6464;
+      --focus: 3px solid #ffd84d;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 18px 14px 36px;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 8vw, 2.75rem);
+      line-height: 1.08;
+      margin: 0;
+      letter-spacing: -0.02em;
+    }
+
+    h2 {
+      font-size: clamp(1.2rem, 4.5vw, 1.45rem);
+      line-height: 1.3;
+      margin: 0 0 10px;
+    }
+
+    h3 {
+      font-size: 1.08rem;
+      margin: 0 0 8px;
+    }
+
+    [hidden] { display: none !important; }
+
+    :focus-visible {
+      outline: var(--focus);
+      outline-offset: 2px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 2px solid var(--line);
+      border-radius: 10px;
+      padding: 16px;
+      box-shadow: 0 6px 0 var(--bg-deep);
+    }
+
+    /* Header */
+    .hero {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .hero-copy p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 1.02rem;
+    }
+
+    /* Start */
+    .start-note {
+      margin: 0 0 12px;
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
+
+    .file-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    input[type="file"] {
+      max-width: 100%;
+      color: var(--muted);
+      font-size: 0.92rem;
+      min-height: 44px;
+      padding-top: 8px;
+    }
+
+    input[type="file"]::file-selector-button {
+      background: var(--bg-deep);
+      color: var(--ink);
+      border: 2px solid var(--line);
+      border-radius: 6px;
+      padding: 8px 12px;
+      margin-right: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 40px;
+    }
+
+    .char-count {
+      font-size: 0.85rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    textarea {
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      border: 2px solid var(--line);
+      background: var(--bg-deep);
+      color: var(--ink);
+      font: 14px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      resize: vertical;
+    }
+
+    textarea#ans {
+      font: 16px/1.45 system-ui, -apple-system, sans-serif;
+    }
+
+    textarea::placeholder {
+      color: #8fa99b;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+      align-items: center;
+    }
+
+    button {
+      font: 700 1rem system-ui, -apple-system, sans-serif;
+      min-height: 46px;
+      padding: 10px 20px;
+      border: 2px solid var(--bg-deep);
+      border-radius: 8px;
+      background: var(--gold);
+      color: var(--bg-deep);
+      cursor: pointer;
+      box-shadow: 0 3px 0 var(--gold-dark);
+      transition: transform 80ms ease;
+    }
+
+    button:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+
+    button:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--gold-dark);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    button.secondary {
+      background: var(--bg-deep);
+      color: var(--ink);
+      border-color: var(--line);
+      box-shadow: 0 3px 0 #081511;
+    }
+
+    .hint {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    /* Arena */
+    .round-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      font-weight: 700;
+    }
+
+    .round-pips {
+      display: flex;
+      gap: 6px;
+    }
+
+    .pip {
+      width: 24px;
+      height: 8px;
+      border-radius: 4px;
+      background: var(--bg-deep);
+      border: 1px solid var(--line);
+    }
+
+    .pip.done-good { background: var(--good); border-color: var(--good); }
+    .pip.done-weak { background: var(--bad); border-color: var(--bad); }
+    .pip.current { background: var(--gold); border-color: var(--gold); }
+
+    .arena {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .fighter-card {
+      position: relative;
+      background: var(--bg-deep);
+      border: 2px solid var(--line);
+      border-radius: 10px;
+      padding: 12px;
+      transition: border-color 180ms ease;
+    }
+
+    .fighter-card.boss {
+      border-color: var(--gold-dark);
+    }
+
+    .fighter-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 6px;
+      margin-bottom: 6px;
+      font-weight: 700;
+      font-size: 0.94rem;
+    }
+
+    .hp-track {
+      height: 16px;
+      background: #071410;
+      border: 2px solid var(--line);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .hp-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 999px;
+      transition: width 320ms ease;
+    }
+
+    .hp-fill.boss { background: var(--bad); }
+    .hp-fill.player { background: var(--good); }
+
+    .damage-pop {
+      position: absolute;
+      top: 6px;
+      right: 10px;
+      font-weight: 800;
+      font-size: 1rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--bad);
+      color: #fff;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .damage-pop.show {
+      animation: popUp 900ms ease-out forwards;
+    }
+
+    @keyframes popUp {
+      0% { opacity: 1; transform: translateY(0) scale(1); }
+      70% { opacity: 1; transform: translateY(-18px) scale(1.1); }
+      100% { opacity: 0; transform: translateY(-28px) scale(0.95); }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(4px); }
+    }
+
+    .shake {
+      animation: shake 320ms ease-in-out;
+    }
+
+    .flash-bad {
+      border-color: var(--bad) !important;
+      background: #2f1515 !important;
+    }
+
+    .flash-good {
+      border-color: var(--good) !important;
+    }
+
+    /* Boss stage portrait + trust */
+    .boss-stage {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: var(--bg-deep);
+      border: 2px solid var(--line);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    .boss-face-wrap {
+      flex-shrink: 0;
+      width: 82px;
+      height: 82px;
+      border-radius: 10px;
+      background: #142f26;
+      border: 2px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 220ms ease;
+    }
+
+    .boss-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .boss-name-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .mood-pill {
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1.5px solid var(--line);
+      background: var(--panel);
+      color: var(--ink);
+    }
+
+    .mood-pill.stern { border-color: var(--bad); color: #ffb3b3; }
+    .mood-pill.warm { border-color: var(--good); color: #b6f5d2; }
+    .mood-pill.neutral { border-color: var(--gold); color: var(--gold); }
+
+    meter#trust {
+      width: 100%;
+      height: 18px;
+      margin-top: 2px;
+    }
+
+    /* Feedback banner */
+    .fb-banner {
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      border: 2px solid var(--line);
+      background: var(--bg-deep);
+      font-size: 0.96rem;
+    }
+
+    .fb-banner.good {
+      border-color: var(--good);
+      background: #103223;
+    }
+
+    .fb-banner.weak {
+      border-color: var(--bad);
+      background: #331818;
+    }
+
+    .score-tag {
+      display: inline-block;
+      font-weight: 800;
+      padding: 1px 8px;
+      border-radius: 5px;
+      margin-right: 6px;
+      background: var(--gold);
+      color: var(--bg-deep);
+      font-size: 0.88rem;
+    }
+
+    .score-tag.good { background: var(--good); color: #072114; }
+    .score-tag.weak { background: var(--bad); color: #fff; }
+
+    /* Quote */
+    .quote-wrap {
+      margin: 10px 0 12px;
+    }
+
+    .quote-label {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--good);
+      margin-bottom: 4px;
+    }
+
+    pre#quote {
+      margin: 0;
+      background: var(--bg-deep);
+      border: 1.5px solid var(--line);
+      border-left: 4px solid var(--gold);
+      padding: 10px 12px;
+      border-radius: 6px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      font: 13.5px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    /* Status / Error line */
+    #err {
+      margin: 12px 0 0;
+      font-weight: 700;
+      color: var(--gold);
+      min-height: 1.4em;
+    }
+
+    #err.is-error {
+      color: #ff9e9e;
+    }
+
+    /* End Screen */
+    .end-hero {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+      padding: 14px;
+      border-radius: 10px;
+      border: 2px solid var(--line);
+      background: var(--bg-deep);
+      margin-bottom: 14px;
+    }
+
+    .end-hero.win { border-color: var(--good); }
+    .end-hero.shaky { border-color: var(--gold); }
+    .end-hero.lose { border-color: var(--bad); }
+
+    .verdict-pill {
+      display: inline-block;
+      font-weight: 800;
+      font-size: 0.82rem;
+      padding: 2px 9px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+      color: var(--bg-deep);
+      background: var(--gold);
+    }
+
+    .verdict-pill.win { background: var(--good); }
+    .verdict-pill.lose { background: var(--bad); color: #fff; }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .stat-box {
+      background: var(--bg-deep);
+      border: 2px solid var(--line);
+      border-radius: 8px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .stat-num {
+      font-size: 1.45rem;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .stat-label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    ul#weak {
+      margin: 8px 0 16px;
+      padding-left: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    ul#weak li {
+      background: var(--bg-deep);
+      border: 1.5px solid var(--line);
+      border-left: 4px solid var(--bad);
+      border-radius: 6px;
+      padding: 10px 12px;
+      list-style: none;
+      margin-left: -20px;
+    }
+
+    ul#weak li.clean {
+      border-left-color: var(--good);
+    }
+
+    .weak-q {
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .weak-a {
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    /* 360px phone tweaks */
+    @media (max-width: 460px) {
+      main { padding: 12px 10px 28px; }
+      .card { padding: 12px; }
+      .hero { gap: 10px; }
+      .arena { grid-template-columns: 1fr; gap: 8px; }
+      .boss-stage { gap: 10px; padding: 10px; }
+      .boss-face-wrap { width: 68px; height: 68px; }
+      .actions button { width: 100%; }
+      .stats-row { grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+      .stat-num { font-size: 1.2rem; }
+      .end-hero { justify-content: center; text-align: center; }
+    }
+
+    /* Respect reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
 </head>
 <body>
-  <main class="app-shell">
-    <!-- 1. START SCREEN -->
-    <section id="screen-start" class="screen active" aria-labelledby="start-heading">
-      <div class="window-frame" aria-hidden="true">
-        <div class="window-sky" data-stage="afternoon">
-          <div class="sky-orb" style="top:18px;left:18%;"></div>
-          <div class="window-mullion-v"></div>
-          <div class="window-mullion-h"></div>
-          <div class="window-hud">
-            <span class="clock-pill">4:00 PM</span>
-            <span class="sky-line">Plenty of time. Probably.</span>
-          </div>
-        </div>
+  <main>
+    <header class="hero">
+      <div class="boss-face-wrap" style="width:62px;height:62px;" aria-hidden="true">
+        <svg id="hero-boss-svg" viewBox="0 0 80 80" width="56" height="56"></svg>
       </div>
+      <div class="hero-copy">
+        <h1>Viva Boss</h1>
+        <p>You built it with AI. Now explain it.</p>
+      </div>
+    </header>
 
-      <div class="paper-sheet start-card">
-        <h1 id="start-heading" class="start-title">Deadline Juggler</h1>
-        <p class="premise">It's 4 PM, your deadlines all landed tonight, and your phone won't quit.</p>
-
-        <div class="rules-strip">
-          Order your slips, then tap one to work. Switching costs 5 min. Below 25 energy, you work at half speed—tap the mug to rest 30 min. Catch the one urgent ping before it expires.
-        </div>
-
-        <label class="field-label" for="plate-input">What's on your plate tonight?</label>
-        <textarea
-          id="plate-input"
-          maxlength="520"
-          placeholder="Example: PBL slides due 6:30, fix login bug by 8, demo video by 10, call mom"
-        ></textarea>
-        <div class="char-row">
-          <span>We turn your real evening into a 90-second run.</span>
-          <span id="char-count">0 / 500</span>
-        </div>
-
-        <div class="start-actions">
-          <button id="btn-build" type="button" class="btn btn-primary">Build my evening</button>
-        </div>
-
-        <div id="start-msg" class="inline-msg hidden" role="alert"></div>
+    <!-- START SCREEN -->
+    <section id="start" class="card" aria-labelledby="start-label">
+      <p id="start-label" class="start-note">
+        Paste code from your project (or pick a file). The reviewer asks 5 questions.
+        Good answers hit the boss; weak answers hit you. Never paste keys or passwords.
+      </p>
+      <div class="file-row">
+        <input type="file" id="file" aria-label="Pick a code file" />
+        <span id="code-count" class="char-count">0 / 6000</span>
+      </div>
+      <textarea
+        id="code"
+        rows="11"
+        maxlength="6000"
+        aria-label="Your code"
+        placeholder="Paste at least a few lines of code you want to defend..."
+      ></textarea>
+      <div class="actions">
+        <button id="go" type="button">Face the reviewer</button>
       </div>
     </section>
 
-    <!-- 2. BUILDING SCREEN -->
-    <section id="screen-building" class="screen" aria-live="polite">
-      <div class="paper-sheet building-card">
-        <h2>Setting up your desk</h2>
-        <div class="loading-dots" aria-hidden="true"><span></span><span></span><span></span></div>
-        <p id="building-line" style="margin:0;font-size:1.05rem;">Turning your evening into paper slips…</p>
+    <!-- FIGHT SCREEN -->
+    <section id="play" class="card" hidden aria-label="Viva boss fight">
+      <div class="round-bar">
+        <span id="round-label">Round 1 of 5</span>
+        <div id="round-pips" class="round-pips" aria-hidden="true"></div>
+      </div>
+
+      <div class="arena">
+        <div id="player-card" class="fighter-card">
+          <div id="player-pop" class="damage-pop" aria-hidden="true"></div>
+          <div class="fighter-header">
+            <span>You</span>
+            <span id="player-hp-text">100 HP</span>
+          </div>
+          <div class="hp-track" role="progressbar" aria-label="Your health" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" id="player-hp-bar">
+            <div id="player-hp-fill" class="hp-fill player" style="width:100%"></div>
+          </div>
+        </div>
+
+        <div id="boss-card" class="fighter-card boss">
+          <div id="boss-pop" class="damage-pop" aria-hidden="true"></div>
+          <div class="fighter-header">
+            <span>Viva Boss</span>
+            <span id="boss-hp-text">100 HP</span>
+          </div>
+          <div class="hp-track" role="progressbar" aria-label="Boss health" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" id="boss-hp-bar">
+            <div id="boss-hp-fill" class="hp-fill boss" style="width:100%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="boss-stage">
+        <div id="boss-face-box" class="boss-face-wrap" aria-hidden="true">
+          <svg id="boss-svg" viewBox="0 0 80 80" width="74" height="74"></svg>
+        </div>
+        <div class="boss-meta">
+          <div class="boss-name-row">
+            <label for="trust"><strong>Reviewer's trust:</strong> <span id="trust-pct">50%</span></label>
+            <span id="boss-mood" class="mood-pill neutral">Testing you</span>
+          </div>
+          <meter id="trust" min="0" max="100" low="35" high="65" optimum="100" value="50"></meter>
+        </div>
+      </div>
+
+      <div id="fb" class="fb-banner" aria-live="polite" hidden></div>
+
+      <h2 id="q"></h2>
+      <div id="quote-wrap" class="quote-wrap" hidden>
+        <span class="quote-label">✓ Verified line from your code</span>
+        <pre id="quote"></pre>
+      </div>
+
+      <textarea
+        id="ans"
+        rows="4"
+        maxlength="800"
+        aria-label="Your answer"
+        placeholder="Explain it in your own words..."
+      ></textarea>
+      <div class="actions">
+        <button id="send" type="button">Answer</button>
+        <button id="idk" type="button" class="secondary">I don't know</button>
+        <span class="hint">Ctrl+Enter to submit</span>
       </div>
     </section>
 
-    <!-- 3. PLANNING SCREEN -->
-    <section id="screen-plan" class="screen" aria-labelledby="plan-heading">
-      <div class="window-frame" aria-hidden="true">
-        <div class="window-sky" data-stage="afternoon">
-          <div class="sky-orb" style="top:18px;left:18%;"></div>
-          <div class="window-mullion-v"></div>
-          <div class="window-mullion-h"></div>
-          <div class="window-hud">
-            <span class="clock-pill">4:00 PM (paused)</span>
-            <span class="sky-line">Plenty of time. Probably.</span>
-          </div>
+    <!-- END SCREEN -->
+    <section id="end" class="card" hidden aria-labelledby="verdict">
+      <div id="end-hero" class="end-hero">
+        <div class="boss-face-wrap" style="width:86px;height:86px;" aria-hidden="true">
+          <svg id="end-boss-svg" viewBox="0 0 80 80" width="78" height="78"></svg>
+        </div>
+        <div>
+          <span id="verdict-pill" class="verdict-pill">Result</span>
+          <h2 id="verdict" style="margin:0;"></h2>
+          <p id="verdict-sub" style="margin:4px 0 0;color:var(--muted);"></p>
         </div>
       </div>
 
-      <div class="paper-sheet">
-        <div class="plan-header">
-          <div>
-            <h2 id="plan-heading">You've got this much tonight</h2>
-            <p id="plan-summary" style="margin:4px 0 0;color:var(--ink-soft);"></p>
-          </div>
-          <span id="plan-source-badge" class="badge sample">Backup level</span>
+      <div class="stats-row">
+        <div class="stat-box">
+          <div id="stat-trust" class="stat-num">50%</div>
+          <div class="stat-label">Trust</div>
         </div>
-
-        <div id="plan-notice" class="inline-msg info hidden" role="status"></div>
-
-        <p style="margin:12px 0 0;font-size:0.95rem;">
-          Drag the slips or use Up / Down to pick your starting order. The clock stays paused until you begin.
-        </p>
-
-        <ol id="plan-list" class="plan-list"></ol>
-
-        <div class="start-actions">
-          <button id="btn-start-play" type="button" class="btn btn-primary">Start 4:00 PM</button>
-          <button id="btn-back-start" type="button" class="btn">Back</button>
+        <div class="stat-box">
+          <div id="stat-player" class="stat-num">100</div>
+          <div class="stat-label">Your HP</div>
         </div>
+        <div class="stat-box">
+          <div id="stat-boss" class="stat-num">100</div>
+          <div class="stat-label">Boss HP</div>
+        </div>
+      </div>
+
+      <h3>Revise these before your review</h3>
+      <ul id="weak"></ul>
+
+      <div class="actions">
+        <button id="retry" type="button">Try again</button>
       </div>
     </section>
 
-    <!-- 4. PLAYING SCREEN -->
-    <section id="screen-play" class="screen" aria-label="Desk game board">
-      <div class="window-frame">
-        <div id="play-sky" class="window-sky" data-stage="afternoon">
-          <svg class="sky-stars" viewBox="0 0 600 120" preserveAspectRatio="none" aria-hidden="true">
-            <circle cx="52" cy="24" r="2" fill="#FFFDF7" />
-            <circle cx="138" cy="18" r="1.5" fill="#FFFDF7" />
-            <circle cx="220" cy="34" r="2" fill="#FFFDF7" />
-            <circle cx="330" cy="16" r="1.5" fill="#FFFDF7" />
-            <circle cx="420" cy="28" r="2.2" fill="#FFFDF7" />
-            <circle cx="515" cy="20" r="1.5" fill="#FFFDF7" />
-            <circle cx="560" cy="40" r="2" fill="#FFFDF7" />
-          </svg>
-          <div id="sky-orb" class="sky-orb" style="top:18px;left:16%;"></div>
-          <div class="window-mullion-v"></div>
-          <div class="window-mullion-h"></div>
-          <div class="window-hud">
-            <span id="clock-display" class="clock-pill">4:00 PM</span>
-            <span id="sky-line" class="sky-line">Plenty of time. Probably.</span>
-          </div>
-        </div>
-        <div class="window-progress" aria-hidden="true">
-          <div id="clock-progress" class="window-progress-fill"></div>
-        </div>
-      </div>
-
-      <div class="top-controls">
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-          <span id="play-source-badge" class="badge sample">Backup level</span>
-          <span id="active-task-label" style="font-weight:700;font-size:0.95rem;">Tap a slip to start working</span>
-        </div>
-        <div style="display:flex;gap:8px;">
-          <button id="btn-sound" type="button" class="btn btn-small" aria-pressed="false">Sound: Off</button>
-          <button id="btn-pause" type="button" class="btn btn-small">Pause</button>
-        </div>
-      </div>
-
-      <div id="reaction-bar" class="reaction-bar" role="status" aria-live="polite">
-        <span aria-hidden="true">✎</span>
-        <span id="reaction-text">Pick a paper slip to get moving.</span>
-      </div>
-
-      <div class="desk-grid">
-        <div id="slips-container" class="slips-column" aria-label="Task slips"></div>
-
-        <div class="dock-column">
-          <!-- Mug (Energy) -->
-          <div class="mug-panel">
-            <div class="mug-visual" aria-hidden="true">
-              <svg viewBox="0 0 70 70" width="66" height="66">
-                <rect x="10" y="16" width="40" height="44" rx="6" fill="#FFFDF7" stroke="#1F2A44" stroke-width="3" />
-                <clipPath id="mugClip">
-                  <rect x="13" y="19" width="34" height="38" rx="3" />
-                </clipPath>
-                <rect id="mug-liquid" x="13" y="19" width="34" height="38" fill="#6F4E37" clip-path="url(#mugClip)" />
-                <path d="M50 24 C62 24, 62 46, 50 46" fill="none" stroke="#1F2A44" stroke-width="3.5" stroke-linecap="round" />
-                <path d="M22 10 Q25 5 22 2 M34 11 Q37 6 34 3" fill="none" stroke="#1F2A44" stroke-width="2" stroke-linecap="round" opacity="0.55" />
-              </svg>
-            </div>
-            <div class="mug-info">
-              <div style="display:flex;justify-content:space-between;align-items:baseline;">
-                <strong style="font-family:var(--font-head);">Energy</strong>
-                <span id="energy-text" style="font-weight:700;">100 / 100</span>
-              </div>
-              <div class="energy-bar" aria-hidden="true">
-                <div id="energy-fill" class="energy-fill"></div>
-              </div>
-              <button id="btn-break" type="button" class="btn btn-leaf btn-small" style="width:100%;">
-                Take 30m break (+25 energy)
-              </button>
-            </div>
-          </div>
-
-          <!-- Phone (Pings + Silence) -->
-          <div class="phone-panel" aria-label="Phone">
-            <div class="phone-top">
-              <span class="phone-label">Phone <span id="phone-count" style="font-weight:400;font-size:0.86rem;opacity:0.85;"></span></span>
-              <button id="btn-silence" type="button" class="silence-btn" aria-pressed="false">
-                Silence: Off
-              </button>
-            </div>
-            <div id="phone-screen" class="phone-screen" aria-live="polite">
-              <p class="phone-idle">No pings right now.</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="player-hands-bar" aria-hidden="true">
-        <svg viewBox="0 0 180 28" width="140" height="22">
-          <rect x="18" y="10" width="38" height="16" rx="8" fill="#FFFDF7" stroke="#1F2A44" stroke-width="2" />
-          <rect x="124" y="10" width="38" height="16" rx="8" fill="#FFFDF7" stroke="#1F2A44" stroke-width="2" />
-          <path d="M58 24 Q90 6 122 24" fill="none" stroke="#1F2A44" stroke-width="2.5" stroke-dasharray="4 4" />
-        </svg>
-        <span>Shortcuts: 1–6 task, B break, S silence</span>
-      </div>
-    </section>
-
-    <!-- 5 & 6. RESULT & REVIEW SCREEN -->
-    <section id="screen-result" class="screen" aria-labelledby="result-heading">
-      <div class="window-frame" aria-hidden="true">
-        <div class="window-sky" data-stage="night">
-          <svg class="sky-stars" viewBox="0 0 600 120" preserveAspectRatio="none">
-            <circle cx="52" cy="24" r="2" fill="#FFFDF7" />
-            <circle cx="150" cy="18" r="1.5" fill="#FFFDF7" />
-            <circle cx="240" cy="30" r="2" fill="#FFFDF7" />
-            <circle cx="380" cy="18" r="1.8" fill="#FFFDF7" />
-            <circle cx="490" cy="26" r="2" fill="#FFFDF7" />
-          </svg>
-          <div class="sky-orb" style="top:16px;left:78%;"></div>
-          <div class="window-mullion-v"></div>
-          <div class="window-mullion-h"></div>
-          <div class="window-hud">
-            <span class="clock-pill">10:00 PM</span>
-            <span class="sky-line">Aaand it's 10 PM</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="paper-sheet">
-        <div class="plan-header">
-          <h2 id="result-heading">Aaand it's 10 PM</h2>
-          <span id="result-source-badge" class="badge sample">Backup level</span>
-        </div>
-
-        <div class="score-hero">
-          <div class="score-box">
-            <div id="final-score" class="score-num">0</div>
-            <div style="font-weight:700;font-size:0.9rem;">out of 100</div>
-          </div>
-          <div>
-            <h3 id="ending-title" style="font-size:1.5rem;margin-bottom:4px;">Calm finisher</h3>
-            <p id="ending-msg" style="margin:0;color:var(--ink-soft);"></p>
-          </div>
-        </div>
-
-        <div id="breakdown-grid" class="breakdown-grid"></div>
-
-        <div class="result-lists">
-          <div class="list-box">
-            <h3>✓ Got done</h3>
-            <ul id="done-list"></ul>
-          </div>
-          <div class="list-box">
-            <h3>○ Slipped</h3>
-            <ul id="slipped-list"></ul>
-          </div>
-        </div>
-
-        <details class="timeline-box">
-          <summary>Run timeline (4:00 PM → 10:00 PM)</summary>
-          <ol id="run-timeline" class="timeline-list"></ol>
-        </details>
-
-        <div class="review-box">
-          <div class="plan-header" style="margin-bottom:8px;">
-            <h3 style="font-size:1.25rem;">Review</h3>
-            <span id="review-badge" class="badge">Loading…</span>
-          </div>
-          <div id="review-notice" class="inline-msg info hidden" role="status"></div>
-          <p id="review-loading" style="margin:6px 0;">Looking back at your evening…</p>
-          <div id="review-content" class="hidden">
-            <ul id="review-obs" class="review-obs"></ul>
-            <p style="font-weight:700;margin:8px 0 4px;">Suggested order:</p>
-            <div id="review-order" class="order-chips"></div>
-            <div class="sticky-note" style="margin-top:10px;">
-              <strong>For next time:</strong> <span id="review-tip"></span>
-            </div>
-          </div>
-        </div>
-
-        <div class="start-actions" style="margin-top:18px;">
-          <button id="btn-replay" type="button" class="btn btn-primary">Replay this evening</button>
-          <button id="btn-new" type="button" class="btn">New evening</button>
-        </div>
-      </div>
-    </section>
+    <p id="err" role="alert" aria-live="assertive"></p>
   </main>
 
-  <!-- Pause overlay -->
-  <div id="pause-overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pause-title">
-    <div class="overlay-card">
-      <h2 id="pause-title" style="margin-bottom:8px;">Clock paused</h2>
-      <p id="pause-reason" style="margin:0 0 16px;color:var(--ink-soft);">Take a breath. Your evening is waiting.</p>
-      <button id="btn-resume" type="button" class="btn btn-primary" style="width:100%;">Resume evening</button>
-    </div>
-  </div>
+  <script>
+    (() => {
+      "use strict";
 
-  <script src="js/game.js"></script>
+      const $ = (id) => document.getElementById(id);
+
+      let code = "";
+      let q = "";
+      let asked = [];
+      let trust = 50;
+      let playerHp = 100;
+      let bossHp = 100;
+      let weak = [];
+      let results = []; // "good" | "weak" per round
+      let n = 0;
+
+      // Render reviewer SVG portrait matching trust level
+      function bossSvgMarkup(t) {
+        let brows = "";
+        let mouth = "";
+        let accent = "#ffd84d";
+        let cheeks = "";
+        let eyeY = 38;
+        let pupilR = 3.2;
+
+        if (t < 35) {
+          // Stern / unconvinced
+          accent = "#ff6464";
+          brows = `<path d="M22 27 L35 32 M58 27 L45 32" stroke="#17352b" stroke-width="3.5" stroke-linecap="round"/>`;
+          mouth = `<path d="M30 56 Q40 48 50 56" fill="none" stroke="#17352b" stroke-width="3.2" stroke-linecap="round"/>`;
+          pupilR = 2.8;
+        } else if (t < 65) {
+          // Skeptical / testing you (one brow raised)
+          accent = "#ffd84d";
+          brows = `<path d="M22 30 Q29 27 35 30 M45 26 Q51 22 58 27" stroke="#17352b" stroke-width="3.2" stroke-linecap="round" fill="none"/>`;
+          mouth = `<path d="M31 54 L49 52" fill="none" stroke="#17352b" stroke-width="3" stroke-linecap="round"/>`;
+        } else if (t < 82) {
+          // Warming up / impressed
+          accent = "#34c77b";
+          brows = `<path d="M22 28 Q29 24 35 28 M45 28 Q51 24 58 28" stroke="#17352b" stroke-width="3" stroke-linecap="round" fill="none"/>`;
+          mouth = `<path d="M30 52 Q40 60 50 52" fill="none" stroke="#17352b" stroke-width="3.2" stroke-linecap="round"/>`;
+        } else {
+          // Won over / full approval
+          accent = "#34c77b";
+          brows = `<path d="M22 26 Q29 21 35 26 M45 26 Q51 21 58 26" stroke="#17352b" stroke-width="3" stroke-linecap="round" fill="none"/>`;
+          mouth = `<path d="M28 51 Q40 64 52 51 Z" fill="#17352b"/>`;
+          cheeks = `<circle cx="24" cy="48" r="4" fill="#ff9e9e" opacity="0.55"/><circle cx="56" cy="48" r="4" fill="#ff9e9e" opacity="0.55"/>`;
+        }
+
+        return `
+          <circle cx="40" cy="40" r="34" fill="#f4f1e6" stroke="${accent}" stroke-width="4"/>
+          <path d="M12 34 C14 14, 66 14, 68 34 C60 22, 20 22, 12 34 Z" fill="#17352b"/>
+          <rect x="20" y="31" width="16" height="12" rx="3" fill="none" stroke="#17352b" stroke-width="2.5"/>
+          <rect x="44" y="31" width="16" height="12" rx="3" fill="none" stroke="#17352b" stroke-width="2.5"/>
+          <line x1="36" y1="37" x2="44" y2="37" stroke="#17352b" stroke-width="2.5"/>
+          ${brows}
+          <circle cx="28" cy="${eyeY}" r="${pupilR}" fill="#17352b"/>
+          <circle cx="52" cy="${eyeY}" r="${pupilR}" fill="#17352b"/>
+          ${cheeks}
+          <path d="M40 41 L38 47 L42 47" fill="none" stroke="#17352b" stroke-width="2" stroke-linejoin="round"/>
+          ${mouth}
+        `;
+      }
+
+      function moodInfo(t) {
+        if (t < 35) return { text: "Unconvinced", cls: "stern" };
+        if (t < 65) return { text: "Testing you", cls: "neutral" };
+        if (t < 82) return { text: "Warming up", cls: "warm" };
+        return { text: "Impressed", cls: "warm" };
+      }
+
+      function renderFace(svgId, t) {
+        $(svgId).innerHTML = bossSvgMarkup(t);
+      }
+
+      function renderPips() {
+        const box = $("round-pips");
+        box.innerHTML = "";
+        for (let i = 0; i < 5; i++) {
+          const span = document.createElement("span");
+          span.className = "pip";
+          if (i < results.length) span.classList.add(results[i] === "good" ? "done-good" : "done-weak");
+          else if (i === n) span.classList.add("current");
+          box.appendChild(span);
+        }
+        $("round-label").textContent = n < 5 ? `Round ${n + 1} of 5` : "Final Round";
+      }
+
+      function renderArena() {
+        $("player-hp-text").textContent = `${playerHp} HP`;
+        $("boss-hp-text").textContent = `${bossHp} HP`;
+        $("player-hp-fill").style.width = `${playerHp}%`;
+        $("boss-hp-fill").style.width = `${bossHp}%`;
+        $("player-hp-bar").setAttribute("aria-valuenow", String(playerHp));
+        $("boss-hp-bar").setAttribute("aria-valuenow", String(bossHp));
+        $("trust").value = trust;
+        $("trust-pct").textContent = `${trust}%`;
+        const mood = moodInfo(trust);
+        const moodEl = $("boss-mood");
+        moodEl.textContent = mood.text;
+        moodEl.className = `mood-pill ${mood.cls}`;
+        renderFace("boss-svg", trust);
+        renderPips();
+      }
+
+      function triggerHit(target, amount) {
+        const card = $(target === "boss" ? "boss-card" : "player-card");
+        const pop = $(target === "boss" ? "boss-pop" : "player-pop");
+        const flashCls = target === "boss" ? "flash-bad" : "flash-bad";
+        pop.textContent = `-${amount} HP`;
+        pop.classList.remove("show");
+        card.classList.remove("shake", flashCls);
+        void card.offsetWidth;
+        pop.classList.add("show");
+        card.classList.add("shake", flashCls);
+        setTimeout(() => card.classList.remove(flashCls), 550);
+      }
+
+      function setStatus(text, isError = false) {
+        const el = $("err");
+        el.textContent = text;
+        el.classList.toggle("is-error", isError);
+      }
+
+      // Initialize hero portrait
+      renderFace("hero-boss-svg", 50);
+
+      // Character count & file loader
+      $("code").addEventListener("input", () => {
+        $("code-count").textContent = `${$("code").value.length} / 6000`;
+      });
+
+      $("file").addEventListener("change", async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        $("code").value = (await file.text()).slice(0, 6000);
+        $("code-count").textContent = `${$("code").value.length} / 6000`;
+      });
+
+      async function turn(answer) {
+        const btns = ["go", "send", "idk"].map($);
+        btns.forEach((b) => (b.disabled = true));
+        setStatus("The reviewer is reading…", false);
+
+        try {
+          const r = await fetch("/api/game", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ code, question: q, answer, asked })
+          });
+          const d = await r.json().catch(() => ({ message: "Invalid server response." }));
+          if (!r.ok) throw new Error(d.message || "Request failed.");
+
+          setStatus("", false);
+
+          if (q) {
+            n++;
+            const trustDelta = [-18, -6, 8, 16][d.score];
+            trust = Math.min(100, Math.max(0, trust + trustDelta));
+
+            const good = d.score >= 2;
+            results.push(good ? "good" : "weak");
+
+            if (good) {
+              const dmg = d.score === 3 ? 24 : 16;
+              bossHp = Math.max(0, bossHp - dmg);
+              triggerHit("boss", dmg);
+            } else {
+              const dmg = d.score === 0 ? 26 : 15;
+              playerHp = Math.max(0, playerHp - dmg);
+              triggerHit("player", dmg);
+              weak.push({ q, a: d.model_answer || "Review this line and trace what it does." });
+            }
+
+            const fbEl = $("fb");
+            const hitLabel = d.score === 3 ? "Strong hit!" : d.score === 2 ? "Solid hit!" : d.score === 1 ? "Weak hit" : "Direct miss";
+            fbEl.className = `fb-banner ${good ? "good" : "weak"}`;
+            fbEl.hidden = false;
+            fbEl.replaceChildren();
+            const tag = document.createElement("span");
+            tag.className = `score-tag ${good ? "good" : "weak"}`;
+            tag.textContent = `${d.score}/3 · ${hitLabel}`;
+            fbEl.appendChild(tag);
+            fbEl.appendChild(document.createTextNode(d.feedback || ""));
+          }
+
+          $("start").hidden = true;
+          renderArena();
+
+          if (n >= 5) {
+            showEndScreen();
+            return;
+          }
+
+          q = d.next_question;
+          asked.push(q);
+          $("play").hidden = false;
+          $("q").textContent = `Q${n + 1}. ${q}`;
+          $("quote").textContent = d.quote || "";
+          $("quote-wrap").hidden = !d.quote;
+          $("ans").value = "";
+          $("ans").focus();
+        } catch (e) {
+          setStatus(e.message || "Something went wrong.", true);
+        } finally {
+          btns.forEach((b) => (b.disabled = false));
+        }
+      }
+
+      function showEndScreen() {
+        $("play").hidden = true;
+        $("end").hidden = false;
+        renderFace("end-boss-svg", trust);
+        $("stat-trust").textContent = `${trust}%`;
+        $("stat-player").textContent = `${playerHp}`;
+        $("stat-boss").textContent = `${bossHp}`;
+
+        const hero = $("end-hero");
+        const pill = $("verdict-pill");
+        if (trust >= 65) {
+          hero.className = "end-hero win";
+          pill.className = "verdict-pill win";
+          pill.textContent = "Victory";
+          $("verdict").textContent = "You own this code.";
+          $("verdict-sub").textContent = `The reviewer is convinced. Trust ended at ${trust}%.`;
+        } else if (trust >= 35) {
+          hero.className = "end-hero shaky";
+          pill.className = "verdict-pill";
+          pill.textContent = "Shaky pass";
+          $("verdict").textContent = "Almost convinced.";
+          $("verdict-sub").textContent = `You scraped through with ${trust}% trust. Tighten the weak spots below.`;
+        } else {
+          hero.className = "end-hero lose";
+          pill.className = "verdict-pill lose";
+          pill.textContent = "Defeat";
+          $("verdict").textContent = "The reviewer saw through it.";
+          $("verdict-sub").textContent = `Trust dropped to ${trust}%. Study the answers below and rematch.`;
+        }
+
+        const list = $("weak");
+        list.innerHTML = "";
+        if (weak.length === 0) {
+          const li = document.createElement("li");
+          li.className = "clean";
+          li.textContent = "Nothing weak this round — clean fight!";
+          list.appendChild(li);
+        } else {
+          weak.forEach((item) => {
+            const li = document.createElement("li");
+            const qEl = document.createElement("div");
+            qEl.className = "weak-q";
+            qEl.textContent = item.q;
+            const aEl = document.createElement("div");
+            aEl.className = "weak-a";
+            aEl.textContent = item.a;
+            li.appendChild(qEl);
+            li.appendChild(aEl);
+            list.appendChild(li);
+          });
+        }
+      }
+
+      function submitAnswer() {
+        const a = $("ans").value.trim();
+        if (!a) {
+          setStatus("Type an answer, or choose I don't know.", true);
+          $("ans").focus();
+          return;
+        }
+        turn(a);
+      }
+
+      $("go").addEventListener("click", () => {
+        code = $("code").value;
+        turn("");
+      });
+      $("send").addEventListener("click", submitAnswer);
+      $("idk").addEventListener("click", () => turn("I don't know"));
+      $("retry").addEventListener("click", () => location.reload());
+
+      // Keyboard shortcut: Ctrl+Enter / Cmd+Enter submits answer
+      $("ans").addEventListener("keydown", (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && !$("send").disabled) {
+          e.preventDefault();
+          submitAnswer();
+        }
+      });
+    })();
+  </script>
 </body>
 </html>
