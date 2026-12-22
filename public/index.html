@@ -954,6 +954,48 @@
       .result-banner { justify-content: center; text-align: center; }
     }
 
+    .picker-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .file-select {
+      width: 100%;
+      min-height: 44px;
+      padding: 8px 12px;
+      margin-bottom: 8px;
+      background: var(--panel);
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-family: var(--mono);
+      font-size: 13px;
+    }
+
+    .project-meta {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .round-file-chip {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    /* 8px calm spacing polish */
+    .shell { padding: 16px 16px 32px; gap: 8px; }
+    .sys-bar { margin-bottom: 8px; padding-bottom: 8px; }
+    #screen-fight { gap: 16px; }
+    .hud-top { padding: 12px 16px; gap: 16px; }
+    .action-panel { padding: 16px; }
+    .actions { gap: 8px; margin-top: 16px; }
+
     /* Reduced motion */
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
@@ -994,18 +1036,29 @@
       <div class="weapon-panel">
         <div class="weapon-head">
           <h2 id="load-heading">CHOOSE YOUR WEAPON</h2>
-          <span id="code-count" class="char-badge">0 / 6000</span>
+          <span id="code-count" class="char-badge">0 / 10000</span>
         </div>
         <div class="warn-strip">
-          Paste code from your project or pick a file. Never paste API keys or passwords. Your real files are never changed.
+          Pick a project folder, pick one file (up to 1 MB), or paste code. We skip <code>.env</code>, <code>node_modules</code>, <code>.git</code>, lock files, and binaries. Your real files are never changed.
         </div>
-        <input type="file" id="file" aria-label="Pick a code file" />
+        <div class="picker-row">
+          <label class="ghost small" style="display:inline-flex;align-items:center;padding:8px 14px;border:1.5px solid var(--border);border-radius:6px;background:var(--panel);color:var(--text);font-family:var(--head);font-size:1rem;letter-spacing:0.05em;cursor:pointer;min-height:44px;">
+            PICK PROJECT FOLDER
+            <input type="file" id="folder" webkitdirectory directory multiple hidden aria-label="Pick a project folder" />
+          </label>
+          <label class="ghost small" style="display:inline-flex;align-items:center;padding:8px 14px;border:1.5px solid var(--border);border-radius:6px;background:var(--panel);color:var(--text);font-family:var(--head);font-size:1rem;letter-spacing:0.05em;cursor:pointer;min-height:44px;">
+            PICK ONE FILE
+            <input type="file" id="file" hidden aria-label="Pick a code file" />
+          </label>
+        </div>
+        <div id="project-meta" class="project-meta" hidden></div>
+        <select id="section-select" class="file-select" hidden aria-label="Select file and line range"></select>
         <textarea
           id="code"
-          rows="11"
-          maxlength="6000"
-          aria-label="Your code"
-          placeholder="Paste at least 80 characters of code to defend..."
+          rows="10"
+          maxlength="10000"
+          aria-label="Active code section"
+          placeholder="Paste at least 40 characters of code to defend, or pick a file/folder above..."
         ></textarea>
         <div class="actions">
           <button id="btn-begin" type="button">ENTER ARENA</button>
@@ -1074,6 +1127,7 @@
         <div id="fb" class="fb-strip" aria-live="polite" hidden></div>
 
         <div id="question-panel" hidden>
+          <div id="active-file-chip" class="round-file-chip" hidden></div>
           <h2 id="q-text" class="q-title"></h2>
           <div id="quote-wrap" hidden>
             <span class="quote-label">✓ VERIFIED LINE FROM YOUR CODE</span>
@@ -1082,6 +1136,7 @@
         </div>
 
         <div id="sabotage-panel" hidden>
+          <div id="sab-file-chip" class="round-file-chip" hidden></div>
           <h2 id="sab-heading" class="q-title">SABOTAGE: TAP THE BROKEN LINE</h2>
           <div id="sab-lines" class="sab-lines" role="group" aria-label="Code lines — tap the broken line"></div>
           <div id="sab-diff" class="diff-box" hidden>
@@ -1158,7 +1213,17 @@
       const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
       const TOTAL_TURNS = 5;
-      const SABOTAGE_TURNS = new Set([2, 4]);
+      const ROUND_ORDER = ["code", "problem", "flow", "sabotage", "whatif"];
+      const ROUND_NAMES = {
+        code: "CODE",
+        problem: "PROBLEM",
+        flow: "FLOW",
+        sabotage: "SABOTAGE",
+        whatif: "WHAT-IF"
+      };
+      const MAX_FILE_BYTES = 1024 * 1024; // 1 MB
+      const MAX_SECTION_CHARS = 10000;
+      const MAX_SUMMARY_CHARS = 3000;
       const BOSS_DMG = [0, 10, 20, 30];
       const PLAYER_DMG = [30, 20, 10, 0];
       const SABOTAGE_DMG = 15;
@@ -1166,18 +1231,27 @@
       const state = {
         code: "",
         lines: [],
+        startLine: 1,
+        activeFile: "pasted code",
+        fileList: [],
+        sections: [],      // [{ file, startLine, endLine, text }]
+        summary: "",
         turn: 0,
+        roundType: "code",
         playerHp: 100,
         bossHp: 100,
         streak: 0,
         bestStreak: 0,
         comboArmed: false,
+        followUpUsed: false,
+        inFollowUp: false,
         mood: "calm",
         fullDialogue: "",
         asked: [],
         usedSabLines: [],
         currentQuestion: "",
         currentQuote: "",
+        currentFile: "",
         currentSabotage: null,
         sabPhase: "pick",
         turnResults: [],
@@ -1186,6 +1260,131 @@
         soundOn: false,
         retryAction: null
       };
+
+      // ---- Project & Large File Chunking ----
+      const SKIP_DIRS = /(^|\/)(node_modules|\.git|dist|build|\.next|\.vercel|__pycache__|coverage)(\/|$)/i;
+      const SKIP_FILES = /(^|\/)(\.env(\..*)?|package-lock\.json|yarn\.lock|pnpm-lock\.yaml|.*\.lock|.*\.min\.(js|css))$/i;
+      const BINARY_EXT = /\.(png|jpe?g|gif|webp|ico|bmp|pdf|zip|tar|gz|7z|rar|woff2?|ttf|eot|otf|mp3|mp4|wav|mov|avi|exe|dll|so|dylib|wasm|bin|class|pyc|db|sqlite)$/i;
+      const FUNC_BOUNDARY = /^\s*(export\s+)?(async\s+)?(function\b|class\b|def\b|module\.exports\b|const\s+\w+\s*=\s*(async\s*)?\()/;
+
+      function shouldSkipFile(relPath) {
+        const clean = relPath.replace(/\\/g, "/");
+        return SKIP_DIRS.test(clean) || SKIP_FILES.test(clean) || BINARY_EXT.test(clean);
+      }
+
+      function splitIntoSections(fileName, content) {
+        const lines = content.split(/\r?\n/);
+        const out = [];
+        let buf = [];
+        let bufLen = 0;
+        let secStart = 1;
+
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i];
+          const addLen = line.length + 1;
+          const isBoundary = FUNC_BOUNDARY.test(line);
+
+          // Split cleanly at function boundary once section is at least 40% full or about to exceed 10,000 chars
+          if (buf.length > 0 && ((bufLen + addLen > MAX_SECTION_CHARS) || (isBoundary && bufLen >= 4000))) {
+            out.push({
+              file: fileName,
+              startLine: secStart,
+              endLine: i,
+              text: buf.join("\n").slice(0, MAX_SECTION_CHARS)
+            });
+            buf = [];
+            bufLen = 0;
+            secStart = i + 1;
+          }
+          buf.push(line);
+          bufLen += addLen;
+        }
+        if (buf.length > 0 && buf.join("\n").trim().length > 0) {
+          out.push({
+            file: fileName,
+            startLine: secStart,
+            endLine: lines.length,
+            text: buf.join("\n").slice(0, MAX_SECTION_CHARS)
+          });
+        }
+        return out;
+      }
+
+      function selectSection(idx) {
+        const sec = state.sections[idx];
+        if (!sec) return;
+        state.activeFile = sec.file;
+        state.startLine = sec.startLine;
+        $("code").value = sec.text;
+        $("code-count").textContent = `${sec.text.length} / ${MAX_SECTION_CHARS}`;
+      }
+
+      function updateProjectMeta(skippedCount = 0) {
+        const meta = $("project-meta");
+        const sel = $("section-select");
+        if (state.sections.length === 0) {
+          meta.hidden = true;
+          sel.hidden = true;
+          return;
+        }
+        meta.textContent = `Loaded ${state.fileList.length} file(s), ${state.sections.length} section(s)` + (skippedCount ? ` · skipped ${skippedCount}` : "");
+        meta.hidden = false;
+
+        sel.innerHTML = "";
+        state.sections.forEach((sec, i) => {
+          const opt = document.createElement("option");
+          opt.value = String(i);
+          opt.textContent = `${sec.file} · lines ${sec.startLine}–${sec.endLine} (${sec.text.length} chars)`;
+          sel.appendChild(opt);
+        });
+        sel.hidden = false;
+        sel.value = "0";
+        selectSection(0);
+      }
+
+      async function ingestFiles(fileListObj) {
+        const files = Array.from(fileListObj || []);
+        if (files.length === 0) return;
+
+        const loadedNames = [];
+        const sections = [];
+        let readmeText = "";
+        let skipped = 0;
+
+        for (const f of files) {
+          const rel = (f.webkitRelativePath || f.name).replace(/\\/g, "/");
+          if (shouldSkipFile(rel) || f.size > MAX_FILE_BYTES) {
+            skipped += 1;
+            continue;
+          }
+          try {
+            const text = await f.text();
+            if (text.includes("\u0000")) { skipped += 1; continue; }
+            loadedNames.push(rel);
+            if (/(^|\/)readme\.md$/i.test(rel) && !readmeText) {
+              readmeText = text.slice(0, 1800);
+              continue;
+            }
+            if (text.trim().length >= 40) {
+              sections.push(...splitIntoSections(rel, text));
+            }
+          } catch {
+            skipped += 1;
+          }
+        }
+
+        state.fileList = loadedNames;
+        state.sections = sections;
+        const listSummary = `Files (${loadedNames.length}): ${loadedNames.slice(0, 40).join(", ")}`;
+        state.summary = (listSummary + (readmeText ? `\n\nREADME:\n${readmeText}` : "")).slice(0, MAX_SUMMARY_CHARS);
+
+        if (sections.length === 0) {
+          showStatus("No readable code sections (40+ chars) found in your selection.", true);
+          return;
+        }
+        showStatus("");
+        updateProjectMeta(skipped);
+      }
 
       // ---- Typewriter RPG Dialogue ----
       let typeTimer = null;
@@ -1432,9 +1631,9 @@
         mTag.className = `tag-sharp mood-${state.mood}`;
 
         const tTag = $("turn-mode-tag");
-        const isSab = SABOTAGE_TURNS.has(state.turn);
-        tTag.textContent = isSab ? "SABOTAGE" : "QUESTION";
-        tTag.className = `tag-sharp ${isSab ? "mood-angry" : "mood-calm"}`;
+        const rt = state.roundType || "code";
+        tTag.textContent = `R${state.turn} · ${ROUND_NAMES[rt] || "CODE"}`;
+        tTag.className = `tag-sharp ${rt === "sabotage" ? "mood-angry" : "mood-calm"}`;
 
         const cTag = $("combo-tag");
         if (state.comboArmed) {
@@ -1497,24 +1696,30 @@
 
       async function startFight() {
         const raw = $("code").value;
-        if (raw.trim().length < 80) {
-          showStatus("Paste at least 80 characters of your own code.", true);
+        if (raw.trim().length < 40) {
+          showStatus("Paste at least 40 characters of code, or pick a file/folder.", true);
           $("code").focus();
           return;
         }
-        state.code = raw.slice(0, 6000);
+        state.code = raw.slice(0, MAX_SECTION_CHARS);
         state.lines = state.code.split(/\r?\n/);
+        if (state.fileList.length === 0) state.fileList = [state.activeFile];
+        if (!state.summary) state.summary = `Files: ${state.fileList.join(", ")}`;
         state.turn = 0;
+        state.roundType = "code";
         state.playerHp = 100;
         state.bossHp = 100;
         state.streak = 0;
         state.bestStreak = 0;
         state.comboArmed = false;
+        state.followUpUsed = false;
+        state.inFollowUp = false;
         state.mood = "calm";
         state.asked = [];
         state.usedSabLines = [];
         state.currentQuestion = "";
         state.currentQuote = "";
+        state.currentFile = state.activeFile;
         state.currentSabotage = null;
         state.turnResults = [];
         state.weakItems = [];
@@ -1536,15 +1741,18 @@
           return;
         }
         state.turn += 1;
+        state.inFollowUp = false;
+        state.roundType = ROUND_ORDER[state.turn - 1];
         renderHud();
 
-        if (SABOTAGE_TURNS.has(state.turn)) {
+        const rName = ROUND_NAMES[state.roundType];
+        if (state.roundType === "sabotage") {
           flash("sabotage");
           sfx("sabotage");
-          await showSplash(`<div class="round-banner-text sabotage">TURN ${state.turn} · SABOTAGE!</div>`, 620);
+          await showSplash(`<div class="round-banner-text sabotage">ROUND ${state.turn} · ${rName}!</div>`, 620);
           await loadSabotageTurn();
         } else {
-          await showSplash(`<div class="round-banner-text">TURN ${state.turn}</div>`, 460);
+          await showSplash(`<div class="round-banner-text">ROUND ${state.turn} · ${rName}</div>`, 460);
           await loadQuestionTurn();
         }
       }
@@ -1554,11 +1762,16 @@
         $("sabotage-panel").hidden = true;
         $("answer-panel").hidden = true;
         setBusy(true);
-        showStatus("The Examiner is scanning your code…", false);
+        showStatus(`The Examiner is preparing Round ${state.turn} (${ROUND_NAMES[state.roundType]})…`, false);
         try {
           const d = await apiPost({
             mode: "question",
+            roundType: state.roundType,
             code: state.code,
+            summary: state.summary,
+            fileList: state.fileList,
+            file: state.activeFile,
+            startLine: state.startLine,
             question: "",
             answer: "",
             asked: state.asked,
@@ -1567,10 +1780,15 @@
           showStatus("");
           state.currentQuestion = d.next_question;
           state.currentQuote = d.quote || "";
+          state.currentFile = d.file || state.activeFile;
           state.asked.push(state.currentQuestion);
-          speak(d.boss_line || "Let's see if you really wrote this.");
+          speak(d.boss_line || "Let's see if you really understand this.");
 
-          $("q-text").textContent = `Q${state.turn}. ${state.currentQuestion}`;
+          const chip = $("active-file-chip");
+          chip.textContent = `${state.currentFile} · lines ${state.startLine}–${state.startLine + state.lines.length - 1}`;
+          chip.hidden = false;
+
+          $("q-text").textContent = `R${state.turn} (${ROUND_NAMES[state.roundType]}). ${state.currentQuestion}`;
           $("quote").textContent = state.currentQuote;
           $("quote-wrap").hidden = !state.currentQuote;
           $("ans").value = "";
@@ -1597,13 +1815,18 @@
           const d = await apiPost({
             mode: "sabotage",
             code: state.code,
+            file: state.activeFile,
+            startLine: state.startLine,
             usedLines: state.usedSabLines
           });
           showStatus("");
           state.currentSabotage = d;
           state.usedSabLines.push(d.line);
           state.mood = "doubtful";
-          speak("I broke one line. Tap it before it breaks your demo.");
+          speak("I broke one line on screen. Tap it before it breaks your demo.");
+          const sChip = $("sab-file-chip");
+          sChip.textContent = `${d.file || state.activeFile} · lines ${state.startLine}–${state.startLine + state.lines.length - 1} (real file unchanged)`;
+          sChip.hidden = false;
           renderSabotageLines();
           $("sab-heading").textContent = "SABOTAGE: TAP THE BROKEN LINE";
           $("sabotage-panel").hidden = false;
@@ -1620,7 +1843,7 @@
         box.innerHTML = "";
         const sab = state.currentSabotage;
         state.lines.forEach((lineText, idx) => {
-          const num = idx + 1;
+          const num = state.startLine + idx;
           const btn = document.createElement("button");
           btn.type = "button";
           btn.className = "line-target";
@@ -1696,15 +1919,41 @@
         setBusy(true);
         showStatus("The Examiner is judging your strike…", false);
         try {
+          // Send only the relevant lines when judging to save tokens & speed up response
+          const relevant = state.roundType === "sabotage" && state.currentSabotage
+            ? `Line ${state.currentSabotage.line} original: ${state.currentSabotage.original}\nLine ${state.currentSabotage.line} broken: ${state.currentSabotage.broken}`
+            : (state.currentQuote || state.code.slice(0, 1500));
+
           const d = await apiPost({
             mode: "question",
-            code: state.code,
+            roundType: state.roundType,
+            relevantLines: relevant,
+            summary: state.summary,
+            fileList: state.fileList,
+            file: state.currentFile || state.activeFile,
             question: state.currentQuestion,
             answer: clean,
             asked: state.asked,
-            askNext: false
+            askNext: false,
+            allowFollowUp: !state.followUpUsed && !state.inFollowUp
           });
           showStatus("");
+
+          // One vague-answer "why?" follow-up per fight
+          if (d.needs_followup && d.followup && !state.followUpUsed && !state.inFollowUp) {
+            state.followUpUsed = true;
+            state.inFollowUp = true;
+            state.currentQuestion = d.followup;
+            state.mood = "doubtful";
+            speak("Hold on—dig one level deeper.");
+            showSimpleFeedback(false, "FOLLOW-UP", d.feedback || "Be a little more specific.");
+            $("q-text").textContent = `FOLLOW-UP: ${d.followup}`;
+            $("question-panel").hidden = false;
+            $("ans").value = "";
+            $("ans").focus();
+            renderHud();
+            return;
+          }
 
           const score = d.score;
           const good = score >= 2;
@@ -1730,8 +1979,8 @@
             triggerDmg("player", pDmg);
             sfx("playerHit");
             state.weakItems.push({
-              title: state.currentQuestion,
-              code: state.currentQuote || (state.currentSabotage ? state.currentSabotage.original : ""),
+              title: `[${ROUND_NAMES[state.roundType]}] ${state.currentQuestion}`,
+              code: state.currentQuote || (state.currentSabotage ? `${state.currentFile || state.activeFile} L${state.currentSabotage.line}: ${state.currentSabotage.original}` : ""),
               answer: d.model_answer || "Review this line and trace what it does."
             });
           }
@@ -1833,15 +2082,12 @@
       });
 
       $("code").addEventListener("input", () => {
-        $("code-count").textContent = `${$("code").value.length} / 6000`;
+        $("code-count").textContent = `${$("code").value.length} / ${MAX_SECTION_CHARS}`;
       });
 
-      $("file").addEventListener("change", async (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        $("code").value = (await file.text()).slice(0, 6000);
-        $("code-count").textContent = `${$("code").value.length} / 6000`;
-      });
+      $("file").addEventListener("change", (e) => ingestFiles(e.target.files));
+      $("folder").addEventListener("change", (e) => ingestFiles(e.target.files));
+      $("section-select").addEventListener("change", (e) => selectSection(Number(e.target.value)));
 
       $("btn-begin").addEventListener("click", startFight);
       $("btn-answer").addEventListener("click", () => submitAnswer($("ans").value));
